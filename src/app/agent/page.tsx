@@ -20,15 +20,18 @@ function parseRange(value: string | undefined): RangeDays {
     : DEFAULT_RANGE;
 }
 
-const ACTION_TONE: Record<string, string> = {
-  completion: "border-attention-line bg-attention-surface/70",
-  // Not rose: a flag is a question, not something the agent must fix, and red
-  // is reserved for that. Not amber either: there is no clock on it.
-  hold: "border-line-bold bg-paper",
-  rejection: "border-fix-line bg-fix-surface/60",
-  request: "border-verified-line bg-verified-surface/60",
-  revision: "border-fix-line bg-fix-surface/60",
-  slots: "border-line-soft bg-sunken",
+/**
+ * A small mark per kind, and the row itself stays white. Filling the whole row
+ * with colour made three routine tasks look like three emergencies.
+ */
+const ACTION_MARK: Record<string, string> = {
+  completion: "bg-attention-line-strong",
+  // Not red: a flag is a question, not something the agent must fix.
+  hold: "bg-track-strong",
+  rejection: "bg-fix",
+  request: "bg-action",
+  revision: "bg-fix",
+  slots: "bg-track-strong",
 };
 
 /**
@@ -71,13 +74,10 @@ export default async function AgentHomePage({
   const rangeLabel = `${dashboard.range} days`;
 
   return (
-    <main className="px-5 py-8 text-ink md:px-8 md:py-10">
+    <main className="px-4 py-6 text-ink md:px-8 md:py-10">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
         <header>
-          <p className="text-sm font-medium uppercase tracking-[0.24em] text-subtle">
-            Your workspace
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">
+          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
             {dashboard.actions.length > 0
               ? "A few things need you."
               : dashboard.state === "dormant"
@@ -89,30 +89,42 @@ export default async function AgentHomePage({
         {dashboard.actions.length > 0 ? (
           <section aria-label="Needs you now" className="flex flex-col gap-3">
             <h2 className="text-lg font-semibold">Needs you now</h2>
-            <ul className="flex flex-col gap-3">
+            <ul className="divide-y divide-line rounded-card border border-line bg-paper">
               {dashboard.actions.map((action) => (
                 <li
-                  className={`rounded-tile border p-4 ${ACTION_TONE[action.kind] ?? "border-line-soft bg-paper"}`}
+                  className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 md:flex-nowrap md:px-5"
                   key={`${action.kind}-${action.href ?? "none"}-${action.title}`}
                 >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-medium">{action.title}</p>
-                    {action.minutesLeft !== null ? (
-                      <span className="text-sm font-medium text-body">
-                        {formatTimeRemaining(action.minutesLeft)}
-                      </span>
-                    ) : null}
+                  <div className="flex min-w-0 basis-full gap-3 md:flex-1 md:basis-auto">
+                    <span
+                      aria-hidden="true"
+                      className={`mt-2 h-2 w-2 shrink-0 rounded-full ${ACTION_MARK[action.kind] ?? "bg-track-strong"}`}
+                    />
+                    <div className="min-w-0">
+                      <p className="text-base font-semibold">{action.title}</p>
+                      <p className="mt-0.5 text-base leading-6 text-muted">
+                        {action.detail}
+                      </p>
+                      {action.minutesLeft !== null ? (
+                        <p className="mt-1 text-sm font-medium text-attention">
+                          {formatTimeRemaining(action.minutesLeft)}
+                        </p>
+                      ) : null}
+                    </div>
                   </div>
-                  <p className="mt-1 text-sm leading-6 text-body">{action.detail}</p>
                   {/*
-                    No link when there is nowhere to go. An agent out of
-                    submission slots has no destination — there is no billing
-                    surface yet — and a button leading somewhere unhelpful is
-                    worse than the sentence above it.
+                    No button when there is nowhere to go. An agent out of
+                    submission slots has no destination, because there is no
+                    billing surface yet, and a button leading somewhere
+                    unhelpful is worse than the sentence beside it.
                   */}
                   {action.href && action.hrefLabel ? (
                     <Link
-                      className="mt-2 inline-block text-sm font-medium underline underline-offset-4"
+                      className={`ml-5 flex h-11 shrink-0 items-center rounded-control px-4 text-base font-semibold md:ml-0 ${
+                        action.kind === "request"
+                          ? "bg-action text-on-action hover:bg-action-hover"
+                          : "border border-line-strong text-ink hover:bg-sunken"
+                      }`}
                       href={action.href}
                     >
                       {action.hrefLabel}
@@ -127,70 +139,69 @@ export default async function AgentHomePage({
         {dashboard.state === "dormant" ? (
           <Dormant hasRented={dashboard.hasRentedListings} />
         ) : (
-          <>
-            <section className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-lg font-semibold">Last {rangeLabel}</h2>
-                <nav aria-label="Period" className="flex gap-1">
-                  {RANGE_OPTIONS.map((option) => (
-                    <Link
-                      // "true", not "page". These are filters, not
-                      // destinations — and the shell's rendered test counts
-                      // aria-current="page" to prove exactly one nav tab is
-                      // marked, so reusing it here would make a range filter
-                      // look like a second current page.
-                      aria-current={option === dashboard.range ? "true" : undefined}
-                      className={`rounded-full px-3 py-1 text-sm ${
-                        option === dashboard.range
-                          ? "bg-action text-on-action"
-                          : "border border-line-bold text-body"
-                      }`}
-                      href={`/agent?range=${option}`}
-                      key={option}
-                      // The default is 30, not 90: 0033 measured the view
-                      // aggregate at roughly 140ms over 30 days against 400ms
-                      // over 90, and this runs on every page load.
-                      prefetch={false}
-                    >
-                      {option}d
-                    </Link>
-                  ))}
-                </nav>
-              </div>
+          <section className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold">Last {rangeLabel}</h2>
+              <nav aria-label="Period" className="flex gap-1">
+                {RANGE_OPTIONS.map((option) => (
+                  <Link
+                    // "true", not "page". These are filters, not
+                    // destinations — and the shell's rendered test counts
+                    // aria-current="page" to prove exactly one nav tab is
+                    // marked, so reusing it here would make a range filter
+                    // look like a second current page.
+                    aria-current={option === dashboard.range ? "true" : undefined}
+                    className={`flex h-10 items-center rounded-full px-4 text-sm font-medium ${
+                      option === dashboard.range
+                        ? "bg-ink text-on-action"
+                        : "border border-line-strong text-body hover:border-ink"
+                    }`}
+                    href={`/agent?range=${option}`}
+                    key={option}
+                    // The default is 30, not 90: 0033 measured the view
+                    // aggregate at roughly 140ms over 30 days against 400ms
+                    // over 90, and this runs on every page load.
+                    prefetch={false}
+                  >
+                    {option}d
+                  </Link>
+                ))}
+              </nav>
+            </div>
 
-              <DashboardKpis kpis={dashboard.kpis} />
-            </section>
-
-            <section aria-label="Over time" className="rounded-inset border border-line bg-card p-5">
-              <h2 className="text-lg font-semibold">Views and requests</h2>
-              <div className="mt-4">
-                <DashboardChart points={dashboard.chart} />
-              </div>
-            </section>
-          </>
+            <DashboardKpis kpis={dashboard.kpis} />
+          </section>
         )}
 
-        <section aria-label="Per listing" className="rounded-inset border border-line bg-card p-5">
+        <section aria-label="Per listing" className="rounded-card border border-line bg-paper p-4 md:p-5">
           <h2 className="text-lg font-semibold">
             {dashboard.state === "dormant" ? "How they did" : "Each listing"}
           </h2>
-          <p className="mt-1 text-sm leading-6 text-muted">
-            Views with no requests is a price or a photo problem. No views at
-            all is a visibility problem. They are not the same fix.
+          <p className="mt-1 max-w-[65ch] text-sm leading-6 text-muted">
+            Seen but not asked about usually means the price or the photos.
           </p>
-          <div className="mt-4">
+          <div className="mt-2">
             <DashboardListingsTable rows={dashboard.perListing} />
           </div>
         </section>
 
+        {dashboard.state === "dormant" ? null : (
+          <section aria-label="Over time" className="rounded-card border border-line bg-paper p-4 md:p-5">
+            <h2 className="text-lg font-semibold">Views and requests</h2>
+            <div className="mt-4">
+              <DashboardChart points={dashboard.chart} />
+            </div>
+          </section>
+        )}
+
         {dashboard.activity.length > 0 ? (
-          <section aria-label="Recent activity" className="rounded-inset border border-line bg-card p-5">
+          <section aria-label="Recent activity" className="rounded-card border border-line bg-paper p-4 md:p-5">
             <h2 className="text-lg font-semibold">Recently</h2>
             <ul className="mt-4 flex flex-col gap-3">
-              {dashboard.activity.map((item) => (
+              {dashboard.activity.slice(0, 5).map((item) => (
                 <li className="flex flex-col gap-0.5" key={`${item.kind}-${item.at}-${item.title}`}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <Link className="font-medium underline underline-offset-4" href={item.href}>
+                    <Link className="text-base font-medium hover:text-action" href={item.href}>
                       {item.title}
                     </Link>
                     <time className="text-xs text-subtle" dateTime={item.at}>
@@ -249,7 +260,7 @@ export default async function AgentHomePage({
  */
 function Dormant({ hasRented }: { hasRented: boolean }) {
   return (
-    <section className="rounded-inset border border-line bg-card p-6">
+    <section className="rounded-card border border-line bg-paper p-5">
       <h2 className="text-lg font-semibold">
         {hasRented ? "Everything you have is taken" : "No live listings"}
       </h2>
@@ -270,7 +281,7 @@ function Dormant({ hasRented }: { hasRented: boolean }) {
         )}
       </p>
       <Link
-        className="mt-3 inline-block rounded-full bg-action px-4 py-2 text-sm font-medium text-on-action"
+        className="mt-4 inline-flex h-11 items-center rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover"
         href={hasRented ? "/agent/listings" : "/agent/listings/new"}
       >
         {hasRented ? "Go to your listings" : "Start a new listing"}
@@ -305,13 +316,10 @@ function FirstRun({ verificationStatus }: { verificationStatus: string }) {
   ];
 
   return (
-    <main className="px-5 py-8 text-ink md:px-8 md:py-10">
+    <main className="px-4 py-6 text-ink md:px-8 md:py-10">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
         <header>
-          <p className="text-sm font-medium uppercase tracking-[0.24em] text-subtle">
-            Your workspace
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">
+          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
             Let&apos;s get your first listing up.
           </h1>
           <p className="mt-3 text-sm leading-6 text-body">
@@ -357,13 +365,13 @@ function AccountStrip({
   return (
     <section
       aria-label="Account"
-      className="grid gap-3 rounded-inset border border-line bg-card p-5 sm:grid-cols-3"
+      className="grid gap-3 rounded-card border border-line bg-paper p-4 md:p-5 sm:grid-cols-3"
     >
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-subtle">
+        <p className="text-sm text-subtle">
           Verification
         </p>
-        <p className="mt-1 text-sm text-ink-soft">
+        <p className="mt-0.5 text-base font-medium first-letter:uppercase">
           {verificationStatus === "verified" ? "Verified" : verificationStatus.replace(/_/g, " ")}
         </p>
         {verificationStatus !== "verified" ? (
@@ -373,18 +381,18 @@ function AccountStrip({
         ) : null}
       </div>
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-subtle">
+        <p className="text-sm text-subtle">
           Submission slots
         </p>
-        <p className="mt-1 text-sm text-ink-soft">
+        <p className="mt-0.5 text-base font-medium first-letter:uppercase">
           {hasSubscription ? "Included with your plan" : `${freeListingQuota} left`}
         </p>
       </div>
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-subtle">
+        <p className="text-sm text-subtle">
           Public profile
         </p>
-        <Link className="mt-1 inline-block text-sm underline underline-offset-4" href="/agent/profile">
+        <Link className="mt-0.5 inline-block text-base font-medium underline underline-offset-4" href="/agent/profile">
           Preview how seekers see you
         </Link>
       </div>

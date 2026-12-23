@@ -19,6 +19,7 @@ function card(overrides: Partial<AgentListingCard> = {}): AgentListingCard {
     disputeReason: null,
     flagReason: null,
     id: "listing-1",
+    coverUrl: null,
     imageCount: 3,
     priceNaira: 250000,
     publicUuid: "00000000-0000-4000-8000-000000000001",

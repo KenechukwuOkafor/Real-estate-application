@@ -178,13 +178,13 @@ export function AgentListingsList({
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-3 rounded-inset border border-line bg-paper/70 p-4">
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
           {attentionCount > 0 ? (
             <button
               aria-pressed={attentionOnly}
-              className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+              className={`h-10 shrink-0 rounded-full px-4 text-sm font-medium transition-colors ${
                 attentionOnly
                   ? "bg-attention-fill text-on-action"
                   : "border border-attention-line-strong bg-attention-surface text-attention-ink"
@@ -205,10 +205,10 @@ export function AgentListingsList({
             return (
               <button
                 aria-pressed={on}
-                className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-40 ${
+                className={`h-10 shrink-0 rounded-full px-4 text-sm font-medium transition-colors disabled:opacity-40 ${
                   on
-                    ? "bg-action text-on-action"
-                    : "border border-line-strong bg-paper text-ink-soft"
+                    ? "bg-ink text-on-action"
+                    : "border border-line-strong bg-paper text-body hover:border-ink"
                 }`}
                 disabled={count === 0}
                 key={group.key}
@@ -235,7 +235,7 @@ export function AgentListingsList({
           <label className="flex items-center gap-2 text-sm text-body">
             Sort
             <select
-              className="rounded-full border border-line-strong bg-paper px-3 py-1.5 text-sm"
+              className="h-10 rounded-control border border-line-strong bg-paper px-3 text-sm font-medium text-ink"
               onChange={(event) => setSort(event.target.value as SortKey)}
               value={sort}
             >
@@ -257,13 +257,13 @@ export function AgentListingsList({
           attached are not a measurement, and this is the same window the
           dashboard defaults to so the two screens agree.
         */}
-        <p className="text-xs uppercase tracking-[0.16em] text-subtle">
+        <p className="text-sm text-subtle">
           Viewers and requests: last {windowDays} days
         </p>
       </div>
 
       {visible.length === 0 ? (
-        <p className="rounded-inset border border-dashed border-line-strong bg-paper/60 p-6 text-sm leading-6 text-muted">
+        <p className="rounded-card bg-sunken p-6 text-base leading-6 text-muted">
           {/*
             Says which filter is responsible, because "nothing here" over a list
             the agent knows is not empty reads as a broken page.
@@ -273,14 +273,18 @@ export function AgentListingsList({
         </p>
       ) : null}
 
-      {visible.map((card) => (
-        <AgentListingCard
-          card={card}
-          entitlement={entitlement}
-          focused={card.id === focusId}
-          key={card.id}
-        />
-      ))}
+      {visible.length > 0 ? (
+        <div className="divide-y divide-line rounded-card border border-line bg-paper">
+          {visible.map((card) => (
+            <AgentListingCard
+              card={card}
+              entitlement={entitlement}
+              focused={card.id === focusId}
+              key={card.id}
+            />
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

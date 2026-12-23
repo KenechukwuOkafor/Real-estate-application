@@ -59,7 +59,7 @@ export function DashboardChart({ points }: { points: ChartPoint[] }) {
     <figure className="m-0">
       <div className="overflow-x-auto">
         <svg
-          className="h-[180px] w-full min-w-[520px]"
+          className="h-[180px] w-full "
           role="img"
           aria-label={`Viewers and inspection requests per day. Peak ${maxViewers} viewers and ${maxRequests} requests in a day.`}
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -76,7 +76,7 @@ export function DashboardChart({ points }: { points: ChartPoint[] }) {
             d={path(points, (point) => point.requests)}
             fill="none"
             stroke="currentColor"
-            className="text-verified-fill"
+            className="text-action"
             strokeWidth={2}
           />
         </svg>
@@ -88,7 +88,7 @@ export function DashboardChart({ points }: { points: ChartPoint[] }) {
             Viewers (peak {maxViewers})
           </span>
           <span className="flex items-center gap-1.5">
-            <span aria-hidden className="inline-block h-0.5 w-4 bg-verified-fill" />
+            <span aria-hidden className="inline-block h-0.5 w-4 bg-action" />
             Requests (peak {maxRequests})
           </span>
         </span>

@@ -54,7 +54,7 @@ export function SubmitListingReviewButton({
   return (
     <div className="flex flex-col gap-2">
       <button
-        className="self-start rounded-full bg-action px-4 py-2 text-sm font-medium text-on-action disabled:opacity-60"
+        className="self-start rounded-control bg-action h-11 px-4 text-base font-medium text-on-action disabled:opacity-60"
         disabled={isSubmitting}
         onClick={onClick}
         type="button"

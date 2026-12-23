@@ -62,12 +62,15 @@ describe("agent dashboard", () => {
     // select, so "the page rendered" and "the numbers arrived" are different
     // claims — and a broken RPC would show 0 everywhere while every heading
     // above still passed.
-    const page = await renderAsPersona("/agent", "Agent (verified)");
+    // Over 90 days, because the seed dates views from the day it ran and a
+    // database a month old has none left in the default window.
+    const page = await renderAsPersona("/agent?range=90", "Agent (verified)");
 
     expect(page.text).toContain("Clean Self Contain in Odenigbo");
-    // Seeded: 104 distinct viewers on the busiest listing over 14 days, so a
-    // 30-day window must show a three-digit number somewhere in the table.
-    expect(page.text).toMatch(/\b10[0-9]\b/);
+    // Seeded: 104 distinct viewers on the busiest listing. Anchored to the word,
+    // because a bare /10[0-9]/ also matched "-100% vs previous" and passed for
+    // weeks on a page whose counts were zero.
+    expect(page.text).toMatch(/\b10[0-9] viewers\b/);
   });
 
   it("separates a price problem from a visibility problem", async () => {

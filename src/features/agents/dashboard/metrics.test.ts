@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  comparableDelta,
   dashboardState,
   hasExhaustedSlots,
   deltaPercent,
@@ -286,5 +287,26 @@ describe("hasExhaustedSlots", () => {
         `${status} should not produce a slots warning`,
       ).toBe(false);
     }
+  });
+});
+
+describe("comparableDelta", () => {
+  it("claims nothing against a handful of events", () => {
+    expect(comparableDelta(0, 3, 3)).toBeNull();
+    expect(comparableDelta(5, 9, 9)).toBeNull();
+  });
+
+  it("reports the change once the previous period is big enough", () => {
+    expect(comparableDelta(12, 10, 10)).toBe(20);
+  });
+
+  it("judges a rate by how many requests are behind it, not by its size", () => {
+    expect(comparableDelta(50, 100, 2)).toBeNull();
+    expect(comparableDelta(50, 100, 20)).toBe(-50);
+  });
+
+  it("claims nothing when either side was not measured", () => {
+    expect(comparableDelta(null, 40, 20)).toBeNull();
+    expect(comparableDelta(40, null, 20)).toBeNull();
   });
 });

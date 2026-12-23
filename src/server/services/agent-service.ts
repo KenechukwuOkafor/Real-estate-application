@@ -39,6 +39,7 @@ import {
   createVerificationDocumentUploadTargets,
   listUploadedListingImageObjects,
   listUploadedVerificationDocuments,
+  signListingCovers,
 } from "@/server/services/listing-media-service";
 import {
   createDraftListing,
@@ -749,7 +750,8 @@ export async function getCurrentAgentListingCards() {
   const windowStart = lagosDayStart(sinceDay);
   const now = new Date();
 
-  const [requests, revisions, views] = await Promise.all([
+  const [covers, requests, revisions, views] = await Promise.all([
+    signListingCovers(client, overview.listings),
     listAgentInspectionRequests(client, agentProfileId),
     listAgentListingRevisions(client, agentProfileId),
     getAgentListingViewCounts(client, sinceDay, untilDay),
@@ -783,6 +785,7 @@ export async function getCurrentAgentListingCards() {
     approvedAt: listing.approved_at,
     area: listing.area,
     city: listing.city,
+    coverUrl: covers.get(listing.id) ?? null,
     disputeReason: listing.dispute_reason,
     flagReason: listing.flag_reason,
     id: listing.id,

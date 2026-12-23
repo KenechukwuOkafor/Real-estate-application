@@ -155,7 +155,7 @@ export function ListingImagesForm({ listingId }: ListingImagesFormProps) {
         </div>
       ) : null}
       <button
-        className="self-start rounded-full border border-line bg-paper px-4 py-2 text-sm font-medium text-ink-soft disabled:opacity-60"
+        className="self-start rounded-control border border-line bg-paper h-11 px-4 text-base font-medium text-ink-soft disabled:opacity-60"
         disabled={isSubmitting}
         type="submit"
       >

@@ -28,6 +28,14 @@ const statusCopy: Record<VerificationStatus, string> = {
     "You are verified. You can submit listings for review from your listings workspace.",
 };
 
+const statusHeading: Record<VerificationStatus, string> = {
+  not_submitted: "Get verified.",
+  pending_review: "We are checking your documents.",
+  rejected: "Your documents need another look.",
+  suspended: "Your account is suspended.",
+  verified: "You are verified.",
+};
+
 export default async function AgentVerificationPage() {
   const context = await getAgentOnboardingContext().catch(() => null);
 
@@ -46,7 +54,7 @@ export default async function AgentVerificationPage() {
           Verification
         </p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-          Submit verification for review.
+          {statusHeading[status]}
         </h1>
         <p className="mt-4 max-w-3xl text-lg leading-8 text-body">
           {statusCopy[status]}

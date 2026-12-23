@@ -18,6 +18,8 @@ export type AgentListingCard = {
   approvedAt: string | null;
   area: string;
   city: string;
+  /** Signed at render time. Null when there is no photo to show. */
+  coverUrl: string | null;
   id: string;
   /** The dispute reason, written for the agent. Shown only while under_dispute. */
   disputeReason: string | null;

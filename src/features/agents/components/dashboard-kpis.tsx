@@ -13,25 +13,28 @@ type Kpis = {
 };
 
 /**
- * A delta, or nothing at all.
+ * A delta, or nothing at all. The service withholds one when the previous
+ * period was too small to compare against (see comparableDelta).
  *
- * Nothing when the previous period was empty. "+100%" against a period with no
- * data is not a measurement, and an arrow implies a trend that one data point
- * cannot support.
+ * A fall is stated in grey, not red: red in this portal means "fix this", and
+ * fewer views in a quiet month is not something an agent did wrong.
  */
-function Delta({ percent, lowerIsBetter = false }: { percent: number | null; lowerIsBetter?: boolean }) {
+function Delta({
+  lowerIsBetter = false,
+  percent,
+}: {
+  lowerIsBetter?: boolean;
+  percent: number | null;
+}) {
   if (percent === null) {
-    return <span className="text-xs text-subtle">No prior period</span>;
+    return null;
   }
 
   const good = lowerIsBetter ? percent < 0 : percent > 0;
-  const flat = percent === 0;
 
   return (
     <span
-      className={`text-xs font-medium ${
-        flat ? "text-subtle" : good ? "text-verified" : "text-fix"
-      }`}
+      className={`block text-sm ${good ? "font-medium text-verified" : "text-subtle"}`}
     >
       {percent > 0 ? "+" : ""}
       {percent}% vs previous
@@ -49,21 +52,19 @@ function Card({
   label: string;
 }) {
   return (
-    <div className="rounded-inset border border-line bg-card p-5">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-subtle">
-        {label}
-      </p>
-      <p className="mt-2 text-3xl font-semibold tracking-tight text-ink">
+    <div className="bg-paper p-4 md:p-5">
+      <p className="text-sm text-subtle">{label}</p>
+      <p className="mt-1 text-2xl font-bold tracking-tight text-ink md:text-3xl">
         {children}
       </p>
-      {detail ? <p className="mt-1 text-sm text-muted">{detail}</p> : null}
+      {detail ? <div className="mt-1">{detail}</div> : null}
     </div>
   );
 }
 
 export function DashboardKpis({ kpis }: { kpis: Kpis }) {
   return (
-    <section aria-label="Performance" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <section aria-label="Performance" className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line xl:grid-cols-4">
       <Card
         label="New requests"
         detail={<Delta percent={kpis.newRequests.deltaPercent} />}
@@ -84,7 +85,7 @@ export function DashboardKpis({ kpis }: { kpis: Kpis }) {
               one answered request out of one is also 100%, and an agent cannot
               tell those apart from the percentage alone.
             */}
-            <span className="block text-body">
+            <span className="block text-sm text-muted">
               {kpis.responseRate.answerable === 0
                 ? "Nothing needing an answer yet"
                 : `${kpis.responseRate.answered} of ${kpis.responseRate.answerable} answered in time`}

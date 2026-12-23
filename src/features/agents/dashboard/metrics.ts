@@ -169,6 +169,29 @@ export function deltaPercent(current: number, previous: number) {
   return Math.round(((current - previous) / previous) * 100);
 }
 
+/** The fewest events a previous period needs before a change against it means anything. */
+export const MIN_COMPARABLE = 10;
+
+/**
+ * A change worth showing, or null.
+ *
+ * Three requests last month and none this month is "-100%", which is true and
+ * tells an agent nothing except to feel bad. Below MIN_COMPARABLE the change is
+ * chance, so nothing is claimed. `sample` is the number of events behind the
+ * previous figure, which for a rate or a median is not the figure itself.
+ */
+export function comparableDelta(
+  current: number | null,
+  previous: number | null,
+  sample: number,
+) {
+  if (current === null || previous === null || sample < MIN_COMPARABLE) {
+    return null;
+  }
+
+  return deltaPercent(current, previous);
+}
+
 export function sumViewers(rows: ViewCountRow[]) {
   return rows.reduce((total, row) => total + Number(row.viewers), 0);
 }
