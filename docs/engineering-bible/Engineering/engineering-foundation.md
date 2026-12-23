@@ -198,8 +198,9 @@ every block look equally important and pushed the first home below the fold.
 - **Green means "Ruvo stands behind this" or "do this next".** It marks the
   primary action and the trust signal, and nothing else. Selected filters are
   ink, so a filter never looks like an endorsement.
-- **The brand is not a town.** Nsukka is where Ruvo starts. Headlines name no
-  place; copy that states where Ruvo is open reads `CURRENT_MARKET`.
+- **The brand is not a town.** Nsukka is where Ruvo starts. Copy that states
+  where Ruvo is open reads `CURRENT_MARKET`, and never says "near you", because
+  Ruvo does not know where the visitor is.
 - **A home is visible on the first phone screen.** Anything placed above the
   results has to earn that space.
 - **A listing page leads with its photographs,** and price and "Request

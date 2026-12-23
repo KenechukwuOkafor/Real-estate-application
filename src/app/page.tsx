@@ -46,11 +46,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         {!isSignedIn ? (
           <section className="mb-4 md:mb-6 md:pt-6">
             <h1 className="text-3xl font-bold tracking-tight text-balance md:text-5xl">
-              Find a place you can trust.
+              Find affordable properties in {CURRENT_MARKET}
             </h1>
             <p className="mt-2 max-w-xl text-base text-muted md:mt-3 md:text-lg">
-              Starting in {CURRENT_MARKET}. Real prices upfront, and you can ask to
-              visit from any listing.
+              Every listing is reviewed before it goes live. Real prices upfront,
+              and you can ask to visit from any listing.
             </p>
           </section>
         ) : null}
