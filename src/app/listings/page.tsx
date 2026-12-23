@@ -23,7 +23,7 @@ export default async function ListingsPage({ searchParams }: ListingsPageProps) 
 
   return (
     <main className="flex-1 bg-ground text-ink">
-      <div className="mx-auto w-full max-w-7xl px-4 py-4 md:px-6 md:py-8">
+      <div className="w-full px-page py-4 md:py-8">
         <ListingBrowse {...browse} headingLevel="h1" pathname="/listings" />
       </div>
     </main>

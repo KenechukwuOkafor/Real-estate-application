@@ -23,9 +23,9 @@ export function AdminNav() {
   return (
     <nav
       aria-label="Admin"
-      className="border-b border-stone-900/10 bg-white/90 px-6 py-3 text-sm"
+      className="border-b border-stone-900/10 bg-white/90 px-page py-3 text-sm"
     >
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2">
+      <div className="flex w-full flex-wrap items-center gap-x-5 gap-y-2">
         <span className="font-semibold uppercase tracking-[0.18em] text-stone-500">Admin</span>
         {ITEMS.map((item) => {
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);

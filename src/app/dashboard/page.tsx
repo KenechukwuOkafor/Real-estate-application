@@ -65,8 +65,8 @@ export default async function DashboardPage() {
   const shortcut = roleShortcut(result.roles);
 
   return (
-    <main className="px-5 py-8 text-stone-900 md:px-8 md:py-10">
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+    <main className="px-page py-6 text-stone-900 md:py-10">
+      <div className="flex w-full flex-col gap-6">
         <section className="rounded-[2rem] border border-stone-900/10 bg-white/85 p-8 shadow-[0_20px_80px_rgba(48,38,24,0.08)]">
           <p className="text-sm font-medium uppercase tracking-[0.24em] text-stone-500">
             Your inspection requests
@@ -123,7 +123,7 @@ export default async function DashboardPage() {
           </section>
         ) : null}
 
-        <ul className="flex flex-col gap-4">
+        <ul className="grid items-start gap-4 xl:grid-cols-2">
           {requests.map((request) => {
             const isWaiting = request.effectiveStatus === "requested";
             const isExpired = request.effectiveStatus === "expired";

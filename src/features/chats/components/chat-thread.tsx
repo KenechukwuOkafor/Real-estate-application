@@ -216,7 +216,7 @@ export function ChatThread({
             return (
               <div
                 key={item.id}
-                className={`max-w-[85%] rounded-[1.25rem] px-4 py-3 text-sm leading-7 ${
+                className={`max-w-[min(85%,42rem)] rounded-[1.25rem] px-4 py-3 text-sm leading-7 ${
                   isOwn
                     ? "self-end bg-stone-900 text-white"
                     : "self-start bg-white text-stone-800"

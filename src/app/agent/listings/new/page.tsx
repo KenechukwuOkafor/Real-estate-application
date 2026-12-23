@@ -17,15 +17,15 @@ export default async function NewAgentListingPage() {
   }
 
   return (
-    <main className="px-5 py-8 md:px-8 md:py-10 text-ink">
-      <div className="mx-auto max-w-5xl rounded-hero border border-line bg-card p-8 shadow-raised">
+    <main className="px-page py-6 text-ink md:py-10">
+      <div className="w-full">
         <p className="text-sm font-medium uppercase tracking-[0.24em] text-subtle">
           Draft listing
         </p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight">
           Create a listing draft.
         </h1>
-        <p className="mt-4 max-w-3xl text-lg leading-8 text-body">
+        <p className="mt-4 max-w-[65ch] text-base leading-7 text-body">
           Drafts are free and unlimited. Verification and a submission slot are
           checked later, when you submit this listing for review.
         </p>

@@ -213,7 +213,7 @@ export function ListingForm({ listing }: ListingFormProps) {
   }
 
   return (
-    <form className="grid gap-5 md:grid-cols-2" onSubmit={onSubmit}>
+    <form className="grid gap-5 md:grid-cols-2 xl:grid-cols-4" onSubmit={onSubmit}>
       <label className="flex flex-col gap-2 text-sm text-body md:col-span-2">
         <span>Title</span>
         <input className="h-12 rounded-field border border-line bg-paper px-4" aria-describedby={fieldErrors.title ? "title-error" : undefined} aria-invalid={Boolean(fieldErrors.title)} onChange={(e) => setTitle(e.target.value)} value={title} />
@@ -322,10 +322,10 @@ export function ListingForm({ listing }: ListingFormProps) {
         <input className="h-12 rounded-field border border-line bg-paper px-4" onChange={(e) => setAmenities(e.target.value)} value={amenities} />
       </label>
 
-      {error ? <p className="text-sm text-fix md:col-span-2">{error}</p> : null}
-      {message ? <p className="text-sm text-verified md:col-span-2">{message}</p> : null}
+      {error ? <p className="text-sm text-fix col-span-full">{error}</p> : null}
+      {message ? <p className="text-sm text-verified col-span-full">{message}</p> : null}
 
-      <div className="md:col-span-2 flex justify-end">
+      <div className="col-span-full flex justify-end">
         <button className="rounded-full bg-action px-5 py-3 text-sm font-medium text-on-action disabled:opacity-60" disabled={isSubmitting} type="submit">
           {isSubmitting
             ? isEditing

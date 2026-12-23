@@ -24,15 +24,15 @@ export default async function AgentProfilePage() {
     : null;
 
   return (
-    <main className="px-5 py-8 md:px-8 md:py-10 text-ink">
-      <div className="mx-auto max-w-4xl rounded-hero border border-line bg-card p-8 shadow-raised">
+    <main className="px-page py-6 text-ink md:py-10">
+      <div className="w-full">
         <p className="text-sm font-medium uppercase tracking-[0.24em] text-subtle">
           Agent profile
         </p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight">
           Set up your public agent identity.
         </h1>
-        <p className="mt-4 max-w-3xl text-lg leading-8 text-body">
+        <p className="mt-4 max-w-[65ch] text-base leading-7 text-body">
           This is what a seeker sees when you send them your link.{" "}
           {context.agentProfile ? (
             <Link
@@ -44,7 +44,7 @@ export default async function AgentProfilePage() {
           ) : null}
         </p>
 
-        <div className="mt-8 flex flex-col gap-8">
+        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-12">
           <section>
             <h2 className="mb-3 text-lg font-semibold">Photo</h2>
             {context.agentProfile ? (

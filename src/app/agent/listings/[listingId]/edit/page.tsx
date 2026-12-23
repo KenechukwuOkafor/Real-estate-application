@@ -80,8 +80,8 @@ export default async function EditListingPage({ params }: EditListingPageProps) 
   );
 
   return (
-    <main className="px-5 py-8 md:px-8 md:py-10 text-ink">
-      <div className="mx-auto flex max-w-4xl flex-col gap-6">
+    <main className="px-page py-6 text-ink md:py-10">
+      <div className="flex w-full flex-col gap-6">
         <section className="rounded-hero border border-line bg-card p-8 shadow-raised">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>

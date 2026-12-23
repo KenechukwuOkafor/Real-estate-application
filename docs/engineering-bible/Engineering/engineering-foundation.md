@@ -210,6 +210,10 @@ every block look equally important and pushed the first home below the fold.
   had drifted into two designs with different filters.
 - **Text is 16px by default and touch targets are at least 40px,** 44px or more
   for primary controls (ADR-008).
+- **Pages run the full width of the window,** with one side margin
+  (`--spacing-page`, used as `px-page`) shared with the header. Extra width goes
+  to more columns, never to longer lines: paragraphs stop at about 65
+  characters. A layout does not get a `max-w-*` cap.
 - **Colour, radius and shadow come from the role tokens in `globals.css`.** Raw
   palette classes are not added to new work.
 

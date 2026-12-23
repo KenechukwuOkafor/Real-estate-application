@@ -115,7 +115,7 @@ export default async function ListingDetailPage({
     <main className="flex-1 bg-ground pb-28 text-ink lg:pb-16">
       <ListingViewTracker publicId={listing.publicId} />
 
-      <div className="mx-auto w-full max-w-6xl px-4 md:px-6">
+      <div className="w-full px-page">
         <div className="flex items-center justify-between gap-2 py-2">
           <Link
             className="-ml-2 flex h-11 items-center gap-1.5 rounded-control px-2 text-base font-medium hover:bg-sunken-strong"
@@ -137,7 +137,7 @@ export default async function ListingDetailPage({
 
         <ListingGallery images={listing.images} title={listing.title} />
 
-        <div className="mt-6 grid gap-10 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
+        <div className="mt-6 grid gap-10 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16 2xl:grid-cols-[minmax(0,1fr)_28rem]">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-balance md:text-4xl">
               {listing.title}
@@ -300,8 +300,8 @@ function ListingAbsence({
   const taken = absence.reason === "taken";
 
   return (
-    <main className="flex-1 bg-ground px-4 pb-16 pt-2 text-ink md:px-6">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    <main className="flex-1 bg-ground px-page pb-16 pt-2 text-ink">
+      <div className="flex w-full flex-col gap-6">
         <Link
           className="-ml-2 flex h-11 items-center gap-1.5 self-start rounded-control px-2 text-base font-medium hover:bg-sunken-strong"
           href="/listings"

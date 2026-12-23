@@ -93,6 +93,13 @@
   --radius-field: 0.625rem;
   --radius-control: 0.625rem;
 
+  /*
+   * The one side margin (px-page, -mx-page). Pages run the full width of the
+   * window, and the header uses it too, so the wordmark lines up with what is
+   * under it. Paragraphs keep their own line length; layouts do not get a cap.
+   */
+  --spacing-page: clamp(1rem, 2.5vw, 2.5rem);
+
   /* Shadows */
   --shadow-raised: 0 1px 2px rgb(23 32 28 / 0.05), 0 6px 20px rgb(23 32 28 / 0.07);
   --shadow-raised-soft: 0 1px 2px rgb(23 32 28 / 0.05);

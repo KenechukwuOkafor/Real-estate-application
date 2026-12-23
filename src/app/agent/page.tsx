@@ -57,7 +57,7 @@ export default async function AgentHomePage({
   if (!dashboard) {
     return (
       <main className="px-5 py-8 md:px-8 md:py-10">
-        <div className="mx-auto w-full max-w-4xl">
+        <div className="w-full">
           <h1 className="text-2xl font-semibold">Create your agent profile</h1>
           <Link className="mt-3 inline-block underline underline-offset-4" href="/agent/profile">
             Set up your profile
@@ -74,8 +74,8 @@ export default async function AgentHomePage({
   const rangeLabel = `${dashboard.range} days`;
 
   return (
-    <main className="px-4 py-6 text-ink md:px-8 md:py-10">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
+    <main className="px-page py-6 text-ink md:py-10">
+      <div className="flex w-full flex-col gap-8">
         <header>
           <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
             {dashboard.actions.length > 0
@@ -173,50 +173,55 @@ export default async function AgentHomePage({
           </section>
         )}
 
-        <section aria-label="Per listing" className="rounded-card border border-line bg-paper p-4 md:p-5">
-          <h2 className="text-lg font-semibold">
-            {dashboard.state === "dormant" ? "How they did" : "Each listing"}
-          </h2>
-          <p className="mt-1 max-w-[65ch] text-sm leading-6 text-muted">
-            Seen but not asked about usually means the price or the photos.
-          </p>
-          <div className="mt-2">
-            <DashboardListingsTable rows={dashboard.perListing} />
-          </div>
-        </section>
-
-        {dashboard.state === "dormant" ? null : (
-          <section aria-label="Over time" className="rounded-card border border-line bg-paper p-4 md:p-5">
-            <h2 className="text-lg font-semibold">Views and requests</h2>
-            <div className="mt-4">
-              <DashboardChart points={dashboard.chart} />
+        {/* Side by side once there is room; on a phone, in this order. */}
+        <div className="grid items-start gap-8 xl:grid-cols-2 xl:gap-6">
+          <section aria-label="Per listing" className="rounded-card border border-line bg-paper p-4 md:p-5">
+            <h2 className="text-lg font-semibold">
+              {dashboard.state === "dormant" ? "How they did" : "Each listing"}
+            </h2>
+            <p className="mt-1 max-w-[65ch] text-sm leading-6 text-muted">
+              Seen but not asked about usually means the price or the photos.
+            </p>
+            <div className="mt-2">
+              <DashboardListingsTable rows={dashboard.perListing} />
             </div>
           </section>
-        )}
 
-        {dashboard.activity.length > 0 ? (
-          <section aria-label="Recent activity" className="rounded-card border border-line bg-paper p-4 md:p-5">
-            <h2 className="text-lg font-semibold">Recently</h2>
-            <ul className="mt-4 flex flex-col gap-3">
-              {dashboard.activity.slice(0, 5).map((item) => (
-                <li className="flex flex-col gap-0.5" key={`${item.kind}-${item.at}-${item.title}`}>
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <Link className="text-base font-medium hover:text-action" href={item.href}>
-                      {item.title}
-                    </Link>
-                    <time className="text-xs text-subtle" dateTime={item.at}>
-                      {new Date(item.at).toLocaleDateString("en-NG", {
-                        day: "numeric",
-                        month: "short",
-                      })}
-                    </time>
-                  </div>
-                  <p className="text-sm leading-6 text-muted">{item.detail}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+          <div className="flex flex-col gap-8 empty:hidden xl:gap-6">
+            {dashboard.state === "dormant" ? null : (
+              <section aria-label="Over time" className="rounded-card border border-line bg-paper p-4 md:p-5">
+                <h2 className="text-lg font-semibold">Views and requests</h2>
+                <div className="mt-4">
+                  <DashboardChart points={dashboard.chart} />
+                </div>
+              </section>
+            )}
+
+            {dashboard.activity.length > 0 ? (
+              <section aria-label="Recent activity" className="rounded-card border border-line bg-paper p-4 md:p-5">
+                <h2 className="text-lg font-semibold">Recently</h2>
+                <ul className="mt-4 flex flex-col gap-3">
+                  {dashboard.activity.slice(0, 5).map((item) => (
+                    <li className="flex flex-col gap-0.5" key={`${item.kind}-${item.at}-${item.title}`}>
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <Link className="text-base font-medium hover:text-action" href={item.href}>
+                          {item.title}
+                        </Link>
+                        <time className="text-xs text-subtle" dateTime={item.at}>
+                          {new Date(item.at).toLocaleDateString("en-NG", {
+                            day: "numeric",
+                            month: "short",
+                          })}
+                        </time>
+                      </div>
+                      <p className="text-sm leading-6 text-muted">{item.detail}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+          </div>
+        </div>
 
         <AccountStrip
           freeListingQuota={dashboard.entitlement.freeListingQuota}
@@ -316,8 +321,8 @@ function FirstRun({ verificationStatus }: { verificationStatus: string }) {
   ];
 
   return (
-    <main className="px-4 py-6 text-ink md:px-8 md:py-10">
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+    <main className="px-page py-6 text-ink md:py-10">
+      <div className="flex w-full flex-col gap-6">
         <header>
           <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
             Let&apos;s get your first listing up.

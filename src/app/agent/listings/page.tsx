@@ -77,8 +77,8 @@ export default async function AgentListingsPage({
   );
 
   return (
-    <main className="px-4 py-6 text-ink md:px-8 md:py-10">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
+    <main className="px-page py-6 text-ink md:py-10">
+      <div className="flex w-full flex-col gap-5">
         <header>
           <div className="flex items-center justify-between gap-3">
             <h1 className="text-2xl font-bold tracking-tight md:text-3xl">

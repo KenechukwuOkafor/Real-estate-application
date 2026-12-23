@@ -73,7 +73,7 @@ export default async function AgentProfilePage({ params }: AgentProfilePageProps
   }
 
   return (
-    <main className="min-h-screen bg-(image:--gradient-ground) px-5 py-10 text-ink md:px-8">
+    <main className="min-h-screen bg-(image:--gradient-ground) px-page py-6 text-ink md:py-10">
       {/*
         Owner views do not count. An agent checking their own page would
         otherwise be most of the traffic on it, and this data exists to answer
@@ -81,7 +81,7 @@ export default async function AgentProfilePage({ params }: AgentProfilePageProps
       */}
       {profile.isOwner ? null : <AgentProfileViewTracker handle={profile.handle} />}
 
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
+      <div className="flex w-full flex-col gap-8">
         <ProfileHeader profile={profile} />
         {profile.isOwner ? <OwnerShareCard profile={profile} /> : null}
         <ApprovedListings profile={profile} />

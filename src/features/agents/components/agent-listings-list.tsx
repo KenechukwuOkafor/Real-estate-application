@@ -180,7 +180,7 @@ export function AgentListingsList({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
+        <div className="-mx-page flex gap-2 overflow-x-auto px-page py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
           {attentionCount > 0 ? (
             <button
               aria-pressed={attentionOnly}

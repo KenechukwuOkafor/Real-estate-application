@@ -39,8 +39,8 @@ export default async function ChatsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,_#f7f4ec_0%,_#efe7da_100%)] px-6 py-10 text-stone-900">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <main className="min-h-screen bg-ground px-page py-6 md:py-10 text-stone-900">
+      <div className="flex w-full flex-col gap-6">
         <section className="rounded-[2rem] border border-stone-900/10 bg-white/85 p-8 shadow-[0_20px_80px_rgba(48,38,24,0.08)]">
           <p className="text-sm font-medium uppercase tracking-[0.24em] text-stone-500">
             Chats

@@ -42,7 +42,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   return (
     <main className="flex-1 bg-ground text-ink">
-      <div className="mx-auto w-full max-w-7xl px-4 py-4 md:px-6 md:py-8">
+      <div className="w-full px-page py-4 md:py-8">
         {!isSignedIn ? (
           <section className="mb-4 md:mb-6 md:pt-6">
             <h1 className="text-3xl font-bold tracking-tight text-balance md:text-5xl">

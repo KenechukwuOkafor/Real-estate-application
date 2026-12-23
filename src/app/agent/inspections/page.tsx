@@ -83,9 +83,9 @@ export default async function AgentInspectionsPage() {
   );
 
   return (
-    <main className="px-5 py-8 md:px-8 md:py-10 text-ink">
-      <div className="mx-auto flex max-w-4xl flex-col gap-6">
-        <section className="rounded-hero border border-line bg-card p-8 shadow-raised">
+    <main className="px-page py-6 text-ink md:py-10">
+      <div className="flex w-full flex-col gap-6">
+        <section>
           <p className="text-sm font-medium uppercase tracking-[0.24em] text-subtle">
             Inspection requests
           </p>
@@ -110,7 +110,7 @@ export default async function AgentInspectionsPage() {
           </section>
         ) : null}
 
-        <ul className="flex flex-col gap-4">
+        <ul className="grid items-start gap-4 xl:grid-cols-2">
           {requests.map((request) => {
             const isExpired = request.effectiveStatus === "expired";
             const isLapsed = request.effectiveStatus === "lapsed";

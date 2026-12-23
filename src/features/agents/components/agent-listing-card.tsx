@@ -134,140 +134,142 @@ export function AgentListingCard({
 
   return (
     <article
-      className={`scroll-mt-4 p-4 md:p-5 ${focused ? "bg-action-surface" : ""}`}
+      className={`scroll-mt-4 p-4 md:p-5 lg:flex lg:items-start lg:gap-8 ${focused ? "bg-action-surface" : ""}`}
       id={card.id}
     >
-      <div className="flex gap-4">
-        <ListingThumbnail
-          className="h-24 w-24 md:h-28 md:w-36"
-          url={card.coverUrl}
-        />
+      <div className="min-w-0 lg:flex-1">
+        <div className="flex gap-4">
+          <ListingThumbnail
+            className="h-24 w-24 md:h-28 md:w-36"
+            url={card.coverUrl}
+          />
 
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`rounded-full px-2.5 py-0.5 text-sm font-medium ${
-                STATUS_TONE[card.status] ?? "bg-sunken-strong text-body"
-              }`}
-            >
-              {formatListingStatus(card.status)}
-            </span>
-            {card.tooNew ? (
-              <span className="text-sm text-subtle">New</span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-sm font-medium ${
+                  STATUS_TONE[card.status] ?? "bg-sunken-strong text-body"
+                }`}
+              >
+                {formatListingStatus(card.status)}
+              </span>
+              {card.tooNew ? (
+                <span className="text-sm text-subtle">New</span>
+              ) : null}
+            </div>
+
+            <h2 className="mt-1.5 text-base font-semibold leading-snug md:text-lg">
+              {card.title}
+            </h2>
+            <p className="text-base text-muted">
+              <span className="font-semibold text-ink">
+                {formatPriceNaira(card.priceNaira)}
+              </span>{" "}
+              {formatPriceTerm(
+                card.rentalDuration as "yearly" | "monthly" | "sublet",
+                card.subletMonths,
+              )}{" "}
+              · {card.area}
+            </p>
+
+            {/*
+              Shown only where numbers can exist. A row of zeros on a draft reads
+              as failure rather than as absence.
+            */}
+            {card.status === "approved" || card.status === "rented" ? (
+              <p className="mt-1 text-sm text-muted">
+                {card.viewers} viewer{card.viewers === 1 ? "" : "s"} ·{" "}
+                {card.requests} request{card.requests === 1 ? "" : "s"}
+                {read ? (
+                  <>
+                    {" "}
+                    · <span className={`font-medium ${read.tone}`}>{read.text}</span>
+                  </>
+                ) : null}
+              </p>
             ) : null}
           </div>
+        </div>
 
-          <h2 className="mt-1.5 text-base font-semibold leading-snug md:text-lg">
-            {card.title}
-          </h2>
-          <p className="text-base text-muted">
-            <span className="font-semibold text-ink">
-              {formatPriceNaira(card.priceNaira)}
-            </span>{" "}
-            {formatPriceTerm(
-              card.rentalDuration as "yearly" | "monthly" | "sublet",
-              card.subletMonths,
-            )}{" "}
-            · {card.area}
-          </p>
+        <div className="mt-3 flex max-w-3xl flex-col gap-2 empty:hidden">
+          {/* ---------------------------------------------------- signals */}
+
+          {card.status === "rejected" && card.rejectionReason ? (
+            <p className="rounded-tile bg-fix-surface px-3.5 py-2.5 text-base leading-6 text-fix-ink">
+              Rejected: {card.rejectionReason}
+            </p>
+          ) : null}
 
           {/*
-            Shown only where numbers can exist. A row of zeros on a draft reads
-            as failure rather than as absence.
+            FLAGGED OR DISPUTED: the reason a moderator wrote for the agent,
+            beside what it costs and the one thing they can do about it. Not
+            rose — a flag is a question, not something they must fix.
           */}
-          {card.status === "approved" || card.status === "rented" ? (
-            <p className="mt-1 text-sm text-muted">
-              {card.viewers} viewer{card.viewers === 1 ? "" : "s"} ·{" "}
-              {card.requests} request{card.requests === 1 ? "" : "s"}
-              {read ? (
-                <>
-                  {" "}
-                  · <span className={`font-medium ${read.tone}`}>{read.text}</span>
-                </>
-              ) : null}
+          {hold ? (
+            <div className="rounded-tile border border-line-bold bg-sunken px-3.5 py-2.5 text-base leading-6 text-ink-soft">
+              <p className="font-medium text-ink">{hold.heading}</p>
+              <p className="mt-1">
+                <span className="text-muted">{hold.reasonLabel}:</span> {hold.reason}
+              </p>
+              <p className="mt-1 text-body">{hold.consequence}</p>
+              <SupportWhatsAppLink
+                agent={entitlement.supportAgent}
+                className="mt-2 inline-block font-medium text-ink underline underline-offset-4"
+                listing={{ title: card.title }}
+                topic={hold.supportTopic}
+              />
+            </div>
+          ) : null}
+
+          {/*
+            THE SIGNAL WITH NO OTHER SYMPTOM. The listing is live and looks
+            entirely normal; only the correction to it was refused. Before this
+            it appeared solely in the dashboard action queue, so an agent
+            looking at the listing itself saw nothing wrong with it.
+          */}
+          {card.revision?.status === "rejected" ? (
+            <p className="rounded-tile bg-fix-surface px-3.5 py-2.5 text-base leading-6 text-fix-ink">
+              Your change to this listing was refused
+              {card.revision.reason ? `: ${card.revision.reason}` : "."} The
+              listing is still live with the details a moderator approved.
+            </p>
+          ) : null}
+
+          {card.revision?.status === "pending_review" ? (
+            <p className="rounded-tile bg-sunken-strong px-3.5 py-2.5 text-base leading-6 text-body">
+              A change to this listing is with a moderator. It stays live with
+              its current details until they decide.
+            </p>
+          ) : null}
+
+          {/*
+            Says what it measures and nothing more. We do not know whether a
+            tenancy started or ended — the parties agree that in chat — so this
+            cannot claim the sublet is over, and nothing auto-hides on it.
+          */}
+          {card.subletTermPassed ? (
+            <p className="rounded-tile bg-attention-surface px-3.5 py-2.5 text-base leading-6 text-attention-ink">
+              {`This sublet has been live longer than the ${card.subletMonths}-month term it advertises.`}{" "}
+              It is still in search. If it has gone, mark it as taken; if the
+              dates have moved, change the details.
+            </p>
+          ) : null}
+
+          {card.status === "rented" ? (
+            <p className="rounded-tile bg-sunken-strong px-3.5 py-2.5 text-base leading-6 text-body">
+              Off the market{card.rentedAt ? ` for ${daysSince(card.rentedAt)} days` : ""}.
+              It is not in search and is not taking new requests, but you still
+              have it and it is still using no submission slot.
+            </p>
+          ) : null}
+
+          {card.status === "archived" ? (
+            <p className="rounded-tile bg-sunken-strong px-3.5 py-2.5 text-base leading-6 text-body">
+              Removed. This listing is no longer visible to seekers and cannot be
+              restored — list the property again to bring it back.
             </p>
           ) : null}
         </div>
-      </div>
-
-      <div className="mt-3 flex max-w-3xl flex-col gap-2 empty:hidden">
-        {/* ---------------------------------------------------- signals */}
-
-        {card.status === "rejected" && card.rejectionReason ? (
-          <p className="rounded-tile bg-fix-surface px-3.5 py-2.5 text-base leading-6 text-fix-ink">
-            Rejected: {card.rejectionReason}
-          </p>
-        ) : null}
-
-        {/*
-          FLAGGED OR DISPUTED: the reason a moderator wrote for the agent,
-          beside what it costs and the one thing they can do about it. Not
-          rose — a flag is a question, not something they must fix.
-        */}
-        {hold ? (
-          <div className="rounded-tile border border-line-bold bg-sunken px-3.5 py-2.5 text-base leading-6 text-ink-soft">
-            <p className="font-medium text-ink">{hold.heading}</p>
-            <p className="mt-1">
-              <span className="text-muted">{hold.reasonLabel}:</span> {hold.reason}
-            </p>
-            <p className="mt-1 text-body">{hold.consequence}</p>
-            <SupportWhatsAppLink
-              agent={entitlement.supportAgent}
-              className="mt-2 inline-block font-medium text-ink underline underline-offset-4"
-              listing={{ title: card.title }}
-              topic={hold.supportTopic}
-            />
-          </div>
-        ) : null}
-
-        {/*
-          THE SIGNAL WITH NO OTHER SYMPTOM. The listing is live and looks
-          entirely normal; only the correction to it was refused. Before this
-          it appeared solely in the dashboard action queue, so an agent
-          looking at the listing itself saw nothing wrong with it.
-        */}
-        {card.revision?.status === "rejected" ? (
-          <p className="rounded-tile bg-fix-surface px-3.5 py-2.5 text-base leading-6 text-fix-ink">
-            Your change to this listing was refused
-            {card.revision.reason ? `: ${card.revision.reason}` : "."} The
-            listing is still live with the details a moderator approved.
-          </p>
-        ) : null}
-
-        {card.revision?.status === "pending_review" ? (
-          <p className="rounded-tile bg-sunken-strong px-3.5 py-2.5 text-base leading-6 text-body">
-            A change to this listing is with a moderator. It stays live with
-            its current details until they decide.
-          </p>
-        ) : null}
-
-        {/*
-          Says what it measures and nothing more. We do not know whether a
-          tenancy started or ended — the parties agree that in chat — so this
-          cannot claim the sublet is over, and nothing auto-hides on it.
-        */}
-        {card.subletTermPassed ? (
-          <p className="rounded-tile bg-attention-surface px-3.5 py-2.5 text-base leading-6 text-attention-ink">
-            {`This sublet has been live longer than the ${card.subletMonths}-month term it advertises.`}{" "}
-            It is still in search. If it has gone, mark it as taken; if the
-            dates have moved, change the details.
-          </p>
-        ) : null}
-
-        {card.status === "rented" ? (
-          <p className="rounded-tile bg-sunken-strong px-3.5 py-2.5 text-base leading-6 text-body">
-            Off the market{card.rentedAt ? ` for ${daysSince(card.rentedAt)} days` : ""}.
-            It is not in search and is not taking new requests, but you still
-            have it and it is still using no submission slot.
-          </p>
-        ) : null}
-
-        {card.status === "archived" ? (
-          <p className="rounded-tile bg-sunken-strong px-3.5 py-2.5 text-base leading-6 text-body">
-            Removed. This listing is no longer visible to seekers and cannot be
-            restored — list the property again to bring it back.
-          </p>
-        ) : null}
       </div>
 
       {/* ------------------------------------------------------ actions
@@ -275,7 +277,7 @@ export function AgentListingCard({
         One button a row, for the likeliest next step. The rest sit behind
         "More", which is a <details> so they work before the page hydrates.
       */}
-      <div className="mt-3 flex flex-wrap items-start gap-2 empty:hidden">
+      <div className="mt-3 flex flex-wrap items-start gap-2 empty:hidden lg:mt-0 lg:w-96 lg:shrink-0 lg:justify-end">
         {isListingEditable(card.status) ? (
           <Link
             className={outstanding > 0 ? PRIMARY_ACTION : ROW_ACTION}
