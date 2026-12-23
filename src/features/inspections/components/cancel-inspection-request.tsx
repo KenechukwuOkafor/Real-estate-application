@@ -66,13 +66,13 @@ export function CancelInspectionRequest({
 
   if (isConfirming) {
     return (
-      <div className="rounded-2xl border border-stone-900/15 bg-stone-50 p-4">
-        <p className="text-sm font-semibold text-stone-900">
+      <div className="rounded-tile border border-line-strong bg-sunken p-4">
+        <p className="text-sm font-semibold text-ink">
           {wasAccepted
             ? `Tell ${agentName} you cannot make this inspection?`
             : "Withdraw this request?"}
         </p>
-        <ul className="mt-2 flex flex-col gap-1 text-sm leading-6 text-stone-700">
+        <ul className="mt-2 flex flex-col gap-1 text-base leading-6 text-body">
           {wasAccepted ? (
             <li>
               • {agentName} agreed to show you the property. They will see that
@@ -84,10 +84,10 @@ export function CancelInspectionRequest({
           <li>• Your conversation stays open either way.</li>
           <li>• You can ask about this property again later.</li>
         </ul>
-        {error ? <p className="mt-3 text-sm text-rose-700">{error}</p> : null}
+        {error ? <p className="mt-3 text-sm text-fix">{error}</p> : null}
         <div className="mt-4 flex flex-wrap gap-2">
           <button
-            className="rounded-full bg-stone-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60"
+            className="inline-flex h-11 items-center rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover disabled:opacity-60"
             disabled={isSubmitting}
             onClick={() => confirm()}
             type="button"
@@ -99,7 +99,7 @@ export function CancelInspectionRequest({
                 : "Yes, withdraw it"}
           </button>
           <button
-            className="rounded-full border border-stone-900/15 px-5 py-2.5 text-sm font-medium text-stone-700 disabled:opacity-60"
+            className="inline-flex h-11 items-center rounded-control border border-line-strong bg-paper px-4 text-base font-medium text-ink hover:bg-sunken disabled:opacity-60"
             disabled={isSubmitting}
             onClick={() => setIsConfirming(false)}
             type="button"
@@ -113,9 +113,9 @@ export function CancelInspectionRequest({
 
   return (
     <div className="flex flex-col gap-2">
-      {error ? <p className="text-sm text-rose-700">{error}</p> : null}
+      {error ? <p className="text-sm text-fix">{error}</p> : null}
       <button
-        className="self-start rounded-full border border-stone-900/15 bg-white px-4 py-2 text-sm font-medium text-stone-700"
+        className="inline-flex self-start h-11 items-center rounded-control border border-line-strong bg-paper px-4 text-base font-medium text-ink hover:bg-sunken"
         onClick={() => setIsConfirming(true)}
         type="button"
       >

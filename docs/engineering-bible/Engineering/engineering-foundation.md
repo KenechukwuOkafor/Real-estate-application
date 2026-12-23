@@ -221,9 +221,9 @@ every block look equally important and pushed the first home below the fold.
 - **Colour, radius and shadow come from the role tokens in `globals.css`.** Raw
   palette classes are not added to new work.
 
-The agent portal reads the same tokens. Its Home and Listings pages were rebuilt
-for them; its other pages inherit the colours but keep their old layout. The
-student dashboard, chats and admin pages still use raw palette classes.
+Every page reads the same tokens. A page opens with a plain heading on the
+ground, not a card around the heading: a box that holds only a title makes a
+full-width page look narrow.
 
 **In the portal, one row is one listing or one task, with one button.** Anything
 less common sits behind "More". Period comparisons are shown only when the

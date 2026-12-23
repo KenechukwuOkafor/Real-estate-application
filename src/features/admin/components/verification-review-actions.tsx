@@ -54,7 +54,7 @@ export function VerificationReviewActions({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-3">
         <button
-          className="rounded-full bg-emerald-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+          className="h-11 rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover disabled:opacity-60"
           disabled={isSubmitting}
           onClick={() => submit("approve")}
           type="button"
@@ -62,7 +62,7 @@ export function VerificationReviewActions({
           Approve
         </button>
         <button
-          className="rounded-full bg-rose-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+          className="h-11 rounded-control border border-fix-line bg-paper px-4 text-base font-medium text-fix hover:bg-fix-surface disabled:opacity-60"
           disabled={isSubmitting}
           onClick={() => submit("reject")}
           type="button"
@@ -72,13 +72,13 @@ export function VerificationReviewActions({
       </div>
 
       <textarea
-        className="min-h-24 rounded-2xl border border-stone-900/10 bg-white px-4 py-3 text-sm"
+        className="min-h-24 rounded-tile border border-line bg-paper px-4 py-3 text-sm"
         onChange={(event) => setReason(event.target.value)}
         value={reason}
       />
 
-      {error ? <p className="text-xs text-rose-700">{error}</p> : null}
-      {message ? <p className="text-xs text-emerald-700">{message}</p> : null}
+      {error ? <p className="text-base text-fix">{error}</p> : null}
+      {message ? <p className="text-base text-verified">{message}</p> : null}
     </div>
   );
 }

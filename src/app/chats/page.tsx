@@ -39,71 +39,51 @@ export default async function ChatsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-ground px-page py-6 md:py-10 text-stone-900">
+    <main className="min-h-screen bg-ground px-page py-6 md:py-10 text-ink">
       <div className="flex w-full flex-col gap-6">
-        <section className="rounded-[2rem] border border-stone-900/10 bg-white/85 p-8 shadow-[0_20px_80px_rgba(48,38,24,0.08)]">
-          <p className="text-sm font-medium uppercase tracking-[0.24em] text-stone-500">
-            Chats
+        <header>
+          <h1 className="text-2xl font-bold tracking-tight md:text-4xl">Chats</h1>
+          <p className="mt-2 max-w-[65ch] text-base leading-7 text-muted">
+            Every inspection request opens its own chat, so you can agree the visit
+            in one place.
           </p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-            Inspection conversations.
-          </h1>
-          <p className="mt-4 max-w-3xl text-lg leading-8 text-stone-700">
-            Every inspection request opens a dedicated chat so the student and agent
-            can coordinate in one place.
-          </p>
-        </section>
+        </header>
 
         {chats.length === 0 ? (
-          <section className="rounded-[1.75rem] border border-dashed border-stone-900/15 bg-white/75 p-8 text-stone-600">
+          <section className="rounded-card bg-sunken p-8 text-muted">
             No chats yet. Inspection conversations will appear here after a request
             is created from a listing.
           </section>
         ) : null}
 
-        <section className="grid gap-4">
+        <section className="divide-y divide-line overflow-hidden rounded-card border border-line empty:hidden">
           {chats.map((chat) => {
             const listingTitle = chat.listings?.title ?? "Listing";
-            const listingHref = chat.listings?.slug
-              ? `/listings/${chat.listings.slug}`
-              : chat.listings?.id
-                ? `/listings/${chat.listings.id}`
-                : null;
             const counterparty = user.roles.includes("agent")
               ? chat.counterpartyName ?? "the seeker"
-              : "agent";
+              : "the agent";
 
             return (
               <Link
                 key={chat.id}
-                className="rounded-[1.75rem] border border-stone-900/10 bg-white/85 p-6 shadow-[0_16px_40px_rgba(48,38,24,0.06)] transition-transform hover:-translate-y-1"
+                className="block p-4 hover:bg-sunken md:p-5"
                 href={`/chats/${chat.id}`}
               >
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="max-w-3xl">
-                    <div className="flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">
-                      <span>{chat.type}</span>
-                      <span>
-                        {formatInspectionStatus(chat.inspection_requests?.status)}
-                      </span>
-                      <span>{formatDateTime(chat.last_message_at ?? chat.created_at)}</span>
-                    </div>
-                    <h2 className="mt-2 text-2xl font-semibold">{listingTitle}</h2>
-                    <p className="mt-2 text-sm leading-7 text-stone-700">
-                      Chat with {counterparty}
-                    </p>
-                    {chat.inspection_requests?.message ? (
-                      <p className="mt-3 text-sm leading-7 text-stone-600">
-                        {chat.inspection_requests.message}
-                      </p>
-                    ) : null}
-                  </div>
-
-                  <div className="text-right text-sm text-stone-600">
-                    {listingHref ? <p>Linked to listing</p> : null}
-                    <p className="mt-2 text-stone-800">Open thread</p>
-                  </div>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h2 className="text-base font-semibold md:text-lg">{listingTitle}</h2>
+                  <p className="text-sm text-subtle">
+                    {formatDateTime(chat.last_message_at ?? chat.created_at)}
+                  </p>
                 </div>
+                <p className="mt-0.5 text-base text-muted">
+                  Chat with {counterparty} · inspection{" "}
+                  {formatInspectionStatus(chat.inspection_requests?.status)}
+                </p>
+                {chat.inspection_requests?.message ? (
+                  <p className="mt-1.5 line-clamp-2 max-w-[75ch] text-base text-body">
+                    {chat.inspection_requests.message}
+                  </p>
+                ) : null}
               </Link>
             );
           })}

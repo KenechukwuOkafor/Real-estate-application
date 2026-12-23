@@ -147,20 +147,17 @@ export function ChatThread({
   }
 
   return (
-    <section className="rounded-[2rem] border border-stone-900/10 bg-white/85 p-6 shadow-[0_20px_80px_rgba(48,38,24,0.08)]">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-900/10 pb-5">
+    <section>
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
         <div>
-          <p className="text-sm font-medium uppercase tracking-[0.18em] text-stone-500">
-            Inspection chat
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-stone-900">
+          <h1 className="text-2xl font-bold tracking-tight md:text-4xl">
             {listingTitle}
           </h1>
-          <p className="mt-2 text-sm text-stone-600">Chat with {counterpartyLabel}</p>
+          <p className="mt-1 text-base text-muted">Chat with {counterpartyLabel}</p>
         </div>
         {listingHref ? (
           <Link
-            className="rounded-full border border-stone-900/10 bg-white px-4 py-2 text-sm font-medium text-stone-800"
+            className="inline-flex h-11 items-center rounded-control border border-line-strong bg-paper px-4 text-base font-medium text-ink hover:bg-sunken"
             href={listingHref}
           >
             View listing
@@ -169,14 +166,14 @@ export function ChatThread({
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <span className="rounded-full bg-stone-100 px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-stone-700">
+        <span className="rounded-full bg-sunken px-3 py-1 text-sm font-medium text-body">
           Status: {formatInspectionStatus(currentInspectionStatus)}
         </span>
       </div>
 
       {introMessage ? (
-        <div className="mt-5 rounded-[1.5rem] bg-stone-50 p-4 text-sm leading-7 text-stone-700">
-          <p className="font-medium text-stone-900">Original inspection request</p>
+        <div className="mt-5 rounded-card bg-sunken p-4 text-base leading-7 text-body">
+          <p className="font-medium text-ink">Original inspection request</p>
           <p className="mt-2">{introMessage}</p>
         </div>
       ) : null}
@@ -186,7 +183,7 @@ export function ChatThread({
       currentInspectionStatus === "requested" ? (
         <div className="mt-5 flex flex-wrap gap-3">
           <button
-            className="rounded-full bg-emerald-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+            className="h-11 rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover disabled:opacity-60"
             disabled={isResponding}
             onClick={() => respondToInspectionRequest("accepted")}
             type="button"
@@ -194,7 +191,7 @@ export function ChatThread({
             Accept inspection
           </button>
           <button
-            className="rounded-full bg-rose-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+            className="h-11 rounded-control border border-line-strong bg-paper px-4 text-base font-medium text-ink hover:bg-sunken disabled:opacity-60"
             disabled={isResponding}
             onClick={() => respondToInspectionRequest("declined")}
             type="button"
@@ -204,9 +201,9 @@ export function ChatThread({
         </div>
       ) : null}
 
-      <div className="mt-6 flex max-h-[28rem] flex-col gap-3 overflow-y-auto rounded-[1.5rem] bg-stone-50 p-4">
+      <div className="mt-6 flex max-h-[60dvh] flex-col gap-3 overflow-y-auto rounded-card bg-sunken p-4">
         {items.length === 0 ? (
-          <p className="text-sm text-stone-500">
+          <p className="text-sm text-subtle">
             No messages yet. Send the first follow-up in this chat.
           </p>
         ) : (
@@ -216,16 +213,16 @@ export function ChatThread({
             return (
               <div
                 key={item.id}
-                className={`max-w-[min(85%,42rem)] rounded-[1.25rem] px-4 py-3 text-sm leading-7 ${
+                className={`max-w-[min(85%,42rem)] rounded-card px-4 py-3 text-base leading-7 ${
                   isOwn
-                    ? "self-end bg-stone-900 text-white"
-                    : "self-start bg-white text-stone-800"
+                    ? "self-end bg-action text-on-action"
+                    : "self-start bg-paper text-ink-soft"
                 }`}
               >
                 <p>{item.body}</p>
                 <p
-                  className={`mt-2 text-xs ${
-                    isOwn ? "text-stone-300" : "text-stone-500"
+                  className={`mt-1 text-sm ${
+                    isOwn ? "text-on-action/75" : "text-subtle"
                   }`}
                 >
                   {formatDateTime(item.created_at)}
@@ -238,16 +235,16 @@ export function ChatThread({
 
       <form className="mt-5 flex flex-col gap-3" onSubmit={sendMessage}>
         <textarea
-          className="min-h-28 rounded-[1.5rem] border border-stone-900/10 bg-white px-4 py-3 text-sm text-stone-800"
+          className="min-h-24 rounded-control border border-line-strong bg-paper px-4 py-3 text-base text-ink"
           maxLength={2000}
           onChange={(event) => setMessageBody(event.target.value)}
           placeholder="Write a message"
           value={messageBody}
         />
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs text-stone-500">{messageBody.trim().length}/2000</p>
+          <p className="text-sm text-subtle">{messageBody.trim().length}/2000</p>
           <button
-            className="rounded-full bg-stone-900 px-5 py-3 text-sm font-medium text-white disabled:opacity-60"
+            className="inline-flex h-11 items-center rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover disabled:opacity-60"
             disabled={isSending}
             type="submit"
           >
@@ -256,8 +253,8 @@ export function ChatThread({
         </div>
       </form>
 
-      {error ? <p className="mt-3 text-sm text-rose-700">{error}</p> : null}
-      {message ? <p className="mt-3 text-sm text-emerald-700">{message}</p> : null}
+      {error ? <p className="mt-3 text-base text-fix">{error}</p> : null}
+      {message ? <p className="mt-3 text-sm text-verified">{message}</p> : null}
     </section>
   );
 }

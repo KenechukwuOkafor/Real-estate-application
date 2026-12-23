@@ -26,11 +26,8 @@ export default async function AgentProfilePage() {
   return (
     <main className="px-page py-6 text-ink md:py-10">
       <div className="w-full">
-        <p className="text-sm font-medium uppercase tracking-[0.24em] text-subtle">
-          Agent profile
-        </p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-          Set up your public agent identity.
+        <h1 className="text-2xl font-bold tracking-tight md:text-4xl">
+          Your public page
         </h1>
         <p className="mt-4 max-w-[65ch] text-base leading-7 text-body">
           This is what a seeker sees when you send them your link.{" "}

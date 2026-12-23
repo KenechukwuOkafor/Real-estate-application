@@ -65,10 +65,7 @@ export default async function AgentAccountPage() {
     <main className="px-page py-6 text-ink md:py-10">
       <div className="flex w-full flex-col gap-5">
         <header>
-          <p className="text-sm font-medium uppercase tracking-[0.24em] text-subtle">
-            Account
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">
+          <h1 className="text-2xl font-bold tracking-tight md:text-4xl">
             You and your details.
           </h1>
         </header>

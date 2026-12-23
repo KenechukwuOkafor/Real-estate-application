@@ -93,12 +93,12 @@ export default async function AgentProfilePage({ params }: AgentProfilePageProps
 
 function ProfileHeader({ profile }: { profile: PublicAgentProfile }) {
   return (
-    <header className="rounded-hero border border-line bg-card p-6 shadow-raised md:p-9">
+    <header className="border-b border-line pb-8">
       <div className="flex flex-col gap-6 md:flex-row md:items-start">
         <Avatar profile={profile} />
 
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
+          <h1 className="text-2xl font-bold tracking-tight md:text-4xl">
             {profile.displayName}
           </h1>
 

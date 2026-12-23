@@ -247,6 +247,12 @@ Audit records are read-only.
 
 # Domain Invariants
 
+**A moderator is shown everything a seeker will be shown.** Every photo and every
+amenity, not a sample. Ruvo says a person reviewed what the seeker sees, and that
+is false of anything the review screen leaves out. Until December 2026 it showed
+six of up to ten photos and no amenities. A field added to a public listing is
+added to the review screen in the same change.
+
 - Every moderation decision has an administrator.
 - Every moderation decision has a timestamp.
 - Every audit log is immutable.

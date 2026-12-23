@@ -25,7 +25,7 @@ const statusCopy: Record<VerificationStatus, string> = {
   suspended:
     "Verification cannot be sent again while your account is suspended.",
   verified:
-    "You are verified. You can submit listings for review from your listings workspace.",
+    "You can send listings for review from your listings page. Seekers see the verified mark on your page.",
 };
 
 const statusHeading: Record<VerificationStatus, string> = {
@@ -50,10 +50,7 @@ export default async function AgentVerificationPage() {
   return (
     <main className="px-page py-6 text-ink md:py-10">
       <div className="w-full">
-        <p className="text-sm font-medium uppercase tracking-[0.24em] text-subtle">
-          Verification
-        </p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight">
+        <h1 className="text-2xl font-bold tracking-tight md:text-4xl">
           {statusHeading[status]}
         </h1>
         <p className="mt-4 max-w-[65ch] text-base leading-7 text-body">

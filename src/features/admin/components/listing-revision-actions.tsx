@@ -52,10 +52,10 @@ export function ListingRevisionActions({ revisionId }: ListingRevisionActionsPro
 
   return (
     <div className="flex flex-col gap-3">
-      <label className="flex flex-col gap-2 text-sm text-stone-700">
+      <label className="flex flex-col gap-2 text-sm text-body">
         <span>Reason (required to reject)</span>
         <input
-          className="h-11 rounded-2xl border border-stone-900/10 bg-white px-4"
+          className="h-11 rounded-tile border border-line bg-paper px-4"
           onChange={(event) => setReason(event.target.value)}
           placeholder="What should the agent change?"
           value={reason}
@@ -64,7 +64,7 @@ export function ListingRevisionActions({ revisionId }: ListingRevisionActionsPro
 
       <div className="flex flex-wrap gap-2">
         <button
-          className="rounded-full bg-emerald-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+          className="h-11 rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover disabled:opacity-60"
           disabled={isSubmitting}
           onClick={() => act("approve")}
           type="button"
@@ -72,7 +72,7 @@ export function ListingRevisionActions({ revisionId }: ListingRevisionActionsPro
           {isSubmitting ? "Working..." : "Approve change"}
         </button>
         <button
-          className="rounded-full border border-rose-300 bg-white px-4 py-2 text-sm font-medium text-rose-700 disabled:opacity-60"
+          className="h-11 rounded-control border border-fix-line bg-paper px-4 text-base font-medium text-fix hover:bg-fix-surface disabled:opacity-60"
           disabled={isSubmitting || !reason.trim()}
           onClick={() => act("reject")}
           type="button"
@@ -81,7 +81,7 @@ export function ListingRevisionActions({ revisionId }: ListingRevisionActionsPro
         </button>
       </div>
 
-      {error ? <p className="text-sm text-rose-700">{error}</p> : null}
+      {error ? <p className="text-sm text-fix">{error}</p> : null}
     </div>
   );
 }

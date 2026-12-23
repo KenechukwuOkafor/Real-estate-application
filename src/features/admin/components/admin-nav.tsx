@@ -23,10 +23,10 @@ export function AdminNav() {
   return (
     <nav
       aria-label="Admin"
-      className="border-b border-stone-900/10 bg-white/90 px-page py-3 text-sm"
+      className="border-b border-line bg-paper px-page py-3 text-base"
     >
       <div className="flex w-full flex-wrap items-center gap-x-5 gap-y-2">
-        <span className="font-semibold uppercase tracking-[0.18em] text-stone-500">Admin</span>
+        <span className="font-semibold text-muted">Admin</span>
         {ITEMS.map((item) => {
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
 
@@ -35,8 +35,8 @@ export function AdminNav() {
               aria-current={active ? "page" : undefined}
               className={
                 active
-                  ? "font-semibold text-stone-900 underline underline-offset-4"
-                  : "font-medium text-stone-600 hover:text-stone-900"
+                  ? "font-semibold text-ink underline underline-offset-4"
+                  : "font-medium text-muted hover:text-ink"
               }
               href={item.href}
               key={item.href}

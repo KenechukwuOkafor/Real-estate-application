@@ -86,15 +86,12 @@ export default async function AgentInspectionsPage() {
     <main className="px-page py-6 text-ink md:py-10">
       <div className="flex w-full flex-col gap-6">
         <section>
-          <p className="text-sm font-medium uppercase tracking-[0.24em] text-subtle">
-            Inspection requests
-          </p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight">
+          <h1 className="text-2xl font-bold tracking-tight md:text-4xl">
             {awaiting.length === 0
               ? "Nothing waiting on you."
               : `${awaiting.length} ${awaiting.length === 1 ? "request needs" : "requests need"} an answer.`}
           </h1>
-          <p className="mt-3 text-sm leading-6 text-muted">
+          <p className="mt-2 max-w-[65ch] text-base leading-7 text-muted">
             Seekers have 48 hours to hear back from you. After that the request
             closes on its own and they have to start again. Once you accept, you
             have four days to mark the inspection complete.
@@ -102,8 +99,8 @@ export default async function AgentInspectionsPage() {
         </section>
 
         {requests.length === 0 ? (
-          <section className="rounded-card border border-line bg-paper/80 p-8">
-            <p className="text-sm leading-6 text-muted">
+          <section className="rounded-card bg-sunken p-8">
+            <p className="text-base leading-7 text-muted">
               No one has asked to see your properties yet. Requests appear here
               as soon as they do.
             </p>
