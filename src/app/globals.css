@@ -132,6 +132,11 @@ body {
     color: inherit;
     text-decoration: none;
   }
+
+  /* No single word left alone on a paragraph's last line. */
+  p {
+    text-wrap: pretty;
+  }
 }
 
 /*

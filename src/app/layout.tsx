@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Public_Sans } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 
 import { AppShellHeader } from "@/components/app-shell-header";
 import { CURRENT_MARKET } from "@/features/listings/market";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
+/**
+ * Any replacement must contain ₦ (U+20A6). Many popular families do not, and
+ * the browser then borrows the sign from another font on every price.
+ *
+ * "latin-ext" is listed because that is the file ₦ lives in. Leaving it out
+ * would not save the download, only delay it until after the prices draw.
+ */
+const publicSans = Public_Sans({
+  subsets: ["latin", "latin-ext"],
   variable: "--font-sans",
   display: "swap",
 });
@@ -34,7 +41,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`h-full antialiased ${inter.variable}`}>
+    <html lang="en" className={`h-full antialiased ${publicSans.variable}`}>
       <body className="min-h-full flex flex-col">
         <ClerkProvider>
           <AppShellHeader />
