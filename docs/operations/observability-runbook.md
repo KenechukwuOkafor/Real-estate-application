@@ -346,9 +346,11 @@ whoever answers can act on the first message. See `src/lib/support-contact.ts`.
 `Build refused: NEXT_PUBLIC_SUPPORT_WHATSAPP is not set` when it is missing, and
 refuses a malformed value as well. This is deliberate. A "message us" link with
 no number behind it is the defect this setting closed, and a value that quietly
-defaulted to empty would bring it back. In `next dev` the app still starts, and
-any page offering the link throws `CONFIG_ENV_VAR_MISSING` until the number is
-set.
+defaulted to empty would bring it back. In `next dev` the app still starts,
+and the link is replaced by a note naming the missing variable, so the page
+around it stays usable. The URL builder itself still throws
+`CONFIG_ENV_VAR_MISSING` everywhere, including on a suspended agent's Listings
+page, which calls it directly.
 
 **Format.** International, with the country code: `+234 803 000 0000`, or
 `2348030000000`. Spaces, dashes and brackets are fine. A local-format number
