@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 
 import { ListingGrid } from "@/features/listings/components/listing-grid";
 import { useListingFeed } from "@/features/listings/hooks/use-listing-feed";
+import { CURRENT_MARKET } from "@/features/listings/market";
 import type { ListingListItem } from "@/features/listings/types";
 
 type ListingFeedProps = {
@@ -66,17 +67,17 @@ export function ListingFeed({
   if (items.length === 0) {
     return (
       <div className="flex flex-col gap-6">
-        <div className="rounded-[1.5rem] border border-dashed border-stone-900/15 bg-white/70 p-8 text-center">
+        <div className="rounded-card bg-sunken px-6 py-12 text-center">
           {hasActiveFilters ? (
             <>
-              <p className="text-base font-medium text-stone-900">
+              <p className="text-lg font-semibold text-ink">
                 No listings match these filters.
               </p>
-              <p className="mt-2 text-sm text-stone-600">
+              <p className="mt-1 text-base text-muted">
                 Try widening your budget or choosing another area.
               </p>
               <Link
-                className="mt-5 inline-block rounded-full bg-stone-900 px-5 py-2.5 text-sm font-medium text-white"
+                className="mt-5 inline-flex h-12 items-center rounded-control bg-action px-5 text-base font-semibold text-on-action hover:bg-action-hover"
                 href={pathname}
               >
                 Clear filters
@@ -84,10 +85,10 @@ export function ListingFeed({
             </>
           ) : (
             <>
-              <p className="text-base font-medium text-stone-900">
+              <p className="text-lg font-semibold text-ink">
                 No listings available yet.
               </p>
-              <p className="mt-2 text-sm text-stone-600">
+              <p className="mt-1 text-base text-muted">
                 New listings appear here once agents publish them.
               </p>
             </>
@@ -104,8 +105,8 @@ export function ListingFeed({
         */}
         {fallbackListings.length > 0 ? (
           <section>
-            <h2 className="text-sm font-medium text-stone-700">
-              Recently added in Nsukka
+            <h2 className="text-xl font-semibold tracking-tight text-ink">
+              Recently added in {CURRENT_MARKET}
             </h2>
             <div className="mt-4">
               <ListingGrid listings={fallbackListings} />
@@ -118,19 +119,19 @@ export function ListingFeed({
 
   return (
     <div className="flex flex-col gap-6">
-      <ListingGrid listings={items} />
+      <ListingGrid eagerCount={1} listings={items} />
 
       <div ref={sentinelRef} />
 
       {isLoading ? (
-        <p className="text-center text-sm text-stone-600">Loading more listings…</p>
+        <p className="text-center text-base text-muted">Loading more listings…</p>
       ) : null}
 
       {error ? (
         <div className="text-center">
-          <p className="text-sm text-stone-700">{error}</p>
+          <p className="text-base text-muted">{error}</p>
           <button
-            className="mt-3 rounded-full border border-stone-900/15 bg-white px-4 py-2 text-sm font-medium text-stone-800"
+            className="mt-3 h-11 rounded-control border border-line-strong bg-paper px-4 text-base font-medium text-ink hover:bg-sunken"
             onClick={() => void loadMore()}
             type="button"
           >
@@ -140,15 +141,15 @@ export function ListingFeed({
       ) : null}
 
       {!hasMore && !isLoading ? (
-        <div className="border-t border-stone-900/10 pt-6 text-center">
-          <p className="text-sm text-stone-700">
+        <div className="pt-4 text-center">
+          <p className="text-base text-muted">
             That is all {items.length}{" "}
             {items.length === 1 ? "listing" : "listings"}
-            {hasActiveFilters ? " matching these filters" : " in Nsukka"}.
+            {hasActiveFilters ? " matching these filters" : ` in ${CURRENT_MARKET}`}.
           </p>
           {hasActiveFilters ? (
             <Link
-              className="mt-3 inline-block rounded-full border border-stone-900/15 bg-white px-4 py-2 text-sm font-medium text-stone-800"
+              className="mt-3 inline-flex h-11 items-center rounded-control border border-line-strong bg-paper px-4 text-base font-medium text-ink hover:bg-sunken"
               href={pathname}
             >
               Clear filters to see more

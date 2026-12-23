@@ -12,16 +12,6 @@ export function deriveAreaSuggestions(listings: ListingListItem[]) {
     .sort((left, right) => left.localeCompare(right));
 }
 
-export const HOME_PROPERTY_TYPES: Array<{
-  icon: "bed" | "building" | "door";
-  label: string;
-  value: string;
-}> = [
-  { icon: "door", label: "Self contain", value: "self_contain" },
-  { icon: "bed", label: "1 bedroom", value: "1_bedroom" },
-  { icon: "building", label: "2 bedroom", value: "2_bedroom" },
-];
-
 export const PRICE_BANDS: Array<{
   label: string;
   maxPrice?: number;

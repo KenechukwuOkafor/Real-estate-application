@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   deriveAreaSuggestions,
-  HOME_PROPERTY_TYPES,
   PRICE_BANDS,
 } from "@/features/listings/suggestions";
 import type { ListingListItem } from "@/features/listings/types";
@@ -42,16 +41,6 @@ describe("deriveAreaSuggestions", () => {
 
   it("returns nothing when there are no listings, rather than inventing areas", () => {
     expect(deriveAreaSuggestions([])).toEqual([]);
-  });
-});
-
-describe("HOME_PROPERTY_TYPES", () => {
-  it("offers exactly the three tiles the homepage shows", () => {
-    expect(HOME_PROPERTY_TYPES.map((type) => type.value)).toEqual([
-      "self_contain",
-      "1_bedroom",
-      "2_bedroom",
-    ]);
   });
 });
 

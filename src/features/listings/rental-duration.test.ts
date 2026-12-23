@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatListingTypeLine,
   formatRentalDuration,
+  formatPriceTerm,
   formatRentalPriceHeading,
   SUBLET_MONTHS_PLAUSIBLE_MAX,
   subletLengthWarning,
@@ -44,6 +45,14 @@ describe("formatRentalDuration", () => {
   // true rather than to "null months".
   it("degrades to 'sublet' when a month count is somehow missing", () => {
     expect(formatRentalDuration("sublet", null)).toBe("sublet");
+  });
+});
+
+describe("formatPriceTerm", () => {
+  it("reads as a sentence after a price", () => {
+    expect(formatPriceTerm("sublet", 6)).toBe("for 6 months");
+    expect(formatPriceTerm("sublet", null)).toBe("sublet");
+    expect(formatPriceTerm("monthly", null)).toBe("per month");
   });
 });
 
