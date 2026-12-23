@@ -78,7 +78,7 @@ export function MarkInspectionComplete({
         {error ? <p className="mt-3 text-sm text-fix">{error}</p> : null}
         <div className="mt-4 flex flex-wrap gap-2">
           <button
-            className="rounded-full bg-action px-5 py-2.5 text-sm font-medium text-on-action disabled:opacity-60"
+            className="h-11 rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover disabled:opacity-60"
             disabled={isSubmitting}
             onClick={() => confirm()}
             type="button"
@@ -86,7 +86,7 @@ export function MarkInspectionComplete({
             {isSubmitting ? "Marking..." : "Yes, mark it complete"}
           </button>
           <button
-            className="rounded-full border border-line-strong px-5 py-2.5 text-sm font-medium text-body disabled:opacity-60"
+            className="h-11 rounded-control border border-line-strong bg-paper px-4 text-base font-medium text-ink hover:bg-sunken disabled:opacity-60"
             disabled={isSubmitting}
             onClick={() => setIsConfirming(false)}
             type="button"
@@ -103,7 +103,7 @@ export function MarkInspectionComplete({
       {error ? <p className="text-sm text-fix">{error}</p> : null}
       <div className="flex flex-wrap gap-2">
         <button
-          className="rounded-full bg-action px-5 py-2.5 text-sm font-medium text-on-action"
+          className="h-11 rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover"
           onClick={() => setIsConfirming(true)}
           type="button"
         >

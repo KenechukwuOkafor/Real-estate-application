@@ -250,14 +250,14 @@ function ApprovedListings({ profile }: { profile: PublicAgentProfile }) {
       </p>
       {profile.isOwner ? (
         <Link
-          className="mt-6 inline-flex rounded-full bg-action px-5 py-3 text-sm font-medium text-on-action"
+          className="mt-6 inline-flex h-11 items-center rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover"
           href="/agent/listings/new"
         >
           Add a listing
         </Link>
       ) : (
         <Link
-          className="mt-6 inline-flex rounded-full bg-action px-5 py-3 text-sm font-medium text-on-action"
+          className="mt-6 inline-flex h-11 items-center rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover"
           href="/listings"
         >
           Browse other listings

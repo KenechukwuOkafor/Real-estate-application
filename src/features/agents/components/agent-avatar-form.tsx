@@ -4,6 +4,7 @@
 import { useRef, useState } from "react";
 
 import { errorCopyForResponse } from "@/features/errors/error-copy";
+import { PHOTO_TYPES, preparePhoto } from "@/features/agents/prepare-photo";
 import { createSupabaseBrowserClient } from "@/lib/db/supabase/browser";
 
 type AgentAvatarFormProps = {
@@ -11,16 +12,11 @@ type AgentAvatarFormProps = {
 };
 
 /**
- * The MIME allowlist the bucket enforces (0039).
- *
- * Repeated here to give the agent a sentence instead of a storage error, not
- * to be the enforcement. The bucket refuses anything else regardless of what
- * this input accepts, which is the point of putting the limit there.
+ * Shown as a circle a couple of hundred pixels wide at most. The bucket takes
+ * 2 MB (0039) and an ordinary phone photo is bigger, so it is shrunk here
+ * rather than refused.
  */
-const ACCEPTED = "image/jpeg,image/png,image/webp";
-
-/** 2 MB, matching the bucket. Same relationship: message here, refusal there. */
-const MAX_BYTES = 2 * 1024 * 1024;
+const AVATAR_EDGE = 800;
 
 export function AgentAvatarForm({ initialAvatarUrl }: AgentAvatarFormProps) {
   const [avatarUrl, setAvatarUrl] = useState(initialAvatarUrl);
@@ -31,16 +27,19 @@ export function AgentAvatarForm({ initialAvatarUrl }: AgentAvatarFormProps) {
   async function upload(file: File) {
     setError(null);
 
-    if (file.size > MAX_BYTES) {
-      setError("That photo is over 2 MB. Try a smaller one.");
+    setIsBusy(true);
+
+    const photo = await preparePhoto(file, AVATAR_EDGE);
+
+    if (!photo) {
+      setError("That photo could not be opened. Try another one.");
+      setIsBusy(false);
       return;
     }
 
-    setIsBusy(true);
-
     // 1. A signed target under this agent's own prefix.
     const targetResponse = await fetch("/api/agent/avatar/upload-url", {
-      body: JSON.stringify({ contentType: file.type, fileName: file.name }),
+      body: JSON.stringify({ contentType: photo.type, fileName: file.name }),
       headers: { "Content-Type": "application/json" },
       method: "POST",
     });
@@ -59,8 +58,8 @@ export function AgentAvatarForm({ initialAvatarUrl }: AgentAvatarFormProps) {
     const supabase = createSupabaseBrowserClient();
     const uploaded = await supabase.storage
       .from("agent-avatars")
-      .uploadToSignedUrl(targetPayload.data.path, targetPayload.data.token, file, {
-        contentType: file.type,
+      .uploadToSignedUrl(targetPayload.data.path, targetPayload.data.token, photo, {
+        contentType: photo.type,
       });
 
     if (uploaded.error) {
@@ -131,7 +130,7 @@ export function AgentAvatarForm({ initialAvatarUrl }: AgentAvatarFormProps) {
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-2">
           <button
-            className="rounded-full bg-action px-4 py-2 text-sm font-medium text-on-action disabled:opacity-60"
+            className="h-11 rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover disabled:opacity-60"
             disabled={isBusy}
             onClick={() => inputRef.current?.click()}
             type="button"
@@ -140,7 +139,7 @@ export function AgentAvatarForm({ initialAvatarUrl }: AgentAvatarFormProps) {
           </button>
           {avatarUrl ? (
             <button
-              className="rounded-full border border-line px-4 py-2 text-sm font-medium text-body disabled:opacity-60"
+              className="h-11 rounded-control border border-line-strong bg-paper px-4 text-base font-medium text-ink hover:bg-sunken disabled:opacity-60"
               disabled={isBusy}
               onClick={clear}
               type="button"
@@ -154,15 +153,14 @@ export function AgentAvatarForm({ initialAvatarUrl }: AgentAvatarFormProps) {
           a shop logo, and the honest instruction is that it will be cropped to
           a circle — not a specification nobody can meet from a phone.
         */}
-        <p className="text-xs leading-5 text-muted">
-          JPG, PNG or WebP, up to 2 MB. It is shown as a circle, so anything
-          near the edges gets cropped.
+        <p className="text-base text-muted">
+          It is shown as a circle, so anything near the edges gets cropped.
         </p>
         {error ? <p className="text-sm text-fix">{error}</p> : null}
       </div>
 
       <input
-        accept={ACCEPTED}
+        accept={PHOTO_TYPES}
         className="hidden"
         onChange={(event) => {
           const file = event.target.files?.[0];

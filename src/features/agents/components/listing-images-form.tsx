@@ -4,11 +4,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import {
-  PHOTO_TYPES,
   PhotoUploadError,
-  preparePhoto,
   uploadListingPhotos,
 } from "@/features/agents/listing-draft/photos";
+import { PHOTO_TYPES, preparePhoto } from "@/features/agents/prepare-photo";
 import { FALLBACK_ERROR_COPY } from "@/features/errors/error-copy";
 
 /**

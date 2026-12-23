@@ -271,7 +271,7 @@ export function ProposeListingChangeForm({
 
       <div className="flex justify-end">
         <button
-          className="rounded-full bg-action px-5 py-3 text-sm font-medium text-on-action disabled:opacity-60"
+          className="h-11 rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover disabled:opacity-60"
           disabled={isSubmitting}
           type="submit"
         >

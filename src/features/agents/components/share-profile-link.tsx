@@ -42,7 +42,7 @@ export function ShareProfileLink({ url }: ShareProfileLinkProps) {
         {url.replace(/^https?:\/\//, "")}
       </span>
       <button
-        className="shrink-0 rounded-full bg-action px-4 py-2 text-sm font-medium text-on-action"
+        className="shrink-0 h-11 rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover"
         onClick={copy}
         type="button"
       >

@@ -213,7 +213,7 @@ export default async function AgentInspectionsPage() {
                     isLapsed ||
                     request.effectiveStatus === "completed") ? (
                     <Link
-                      className="inline-flex items-center gap-2 rounded-full bg-action px-5 py-2.5 text-sm font-medium text-on-action"
+                      className="inline-flex h-11 items-center gap-2 rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover"
                       href={`/chats/${request.chatId}`}
                     >
                       Open chat

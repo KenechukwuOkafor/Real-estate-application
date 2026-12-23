@@ -1,7 +1,8 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { MAX_LISTING_PHOTOS, PHOTO_TYPES } from "@/features/agents/listing-draft/photos";
+import { MAX_LISTING_PHOTOS } from "@/features/agents/listing-draft/photos";
+import { PHOTO_TYPES } from "@/features/agents/prepare-photo";
 import { MINIMUM_LISTING_IMAGES } from "@/features/agents/submit-readiness";
 
 export type PickedPhoto = { blob: Blob; id: string; url: string };

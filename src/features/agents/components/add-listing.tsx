@@ -28,9 +28,9 @@ import {
 import {
   MAX_LISTING_PHOTOS,
   PhotoUploadError,
-  preparePhoto,
   uploadListingPhotos,
 } from "@/features/agents/listing-draft/photos";
+import { preparePhoto } from "@/features/agents/prepare-photo";
 import {
   isReadyToSubmit,
   submitReadiness,
