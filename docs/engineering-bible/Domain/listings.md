@@ -200,6 +200,30 @@ seeker has seen anything reviewed.
 (`check (property_type <> 'self_contain' or (bedrooms = 1 and bathrooms = 1))`,
 migration 0001), so a form that offers other values for a self-contain is wrong.
 
+The bedroom count follows from the type, so the agent is never asked for it:
+one for a self-contain or a lodge room, none for a shop, and the number in the
+name for the rest. A separate field allowed "2 bedroom" with three.
+
+---
+
+# Adding a Listing
+
+Five short steps: photos, the place, the price, the description, then a check.
+
+- **Photos come first.** They are what a seeker looks at first, and an agent
+  standing in the room can take them there and then.
+- **Nothing is pre-filled.** The old form opened with a price, a duration and
+  two amenities already set, so an agent could send a moderator facts nobody had
+  stated. Empty means not said yet.
+- **City, state and coordinates are not asked for.** The first two are the
+  current market's. Nobody knows their latitude, and nothing reads it.
+- **Areas are suggested, not enforced,** preferring a spelling already in use.
+  This slows the drift ADR-037 describes and does not resolve it.
+- **Nothing is stored until the last step.** A listing needs a title, a price
+  and an area, and saving sooner would mean storing placeholders. Answers are
+  kept in the browser tab, so a reload does not lose them; photos are not.
+- **Adding and editing share one set of fields.** Editing shows them on one page.
+
 ---
 
 # Images
@@ -213,6 +237,11 @@ Requirements:
 - WebP compression
 - Responsive delivery
 - Lazy loading
+
+The agent's browser shrinks each photo to 1600px and WebP before sending it, or
+JPEG where the browser cannot write WebP. That spares their data, and it removes
+the location a phone records in every photo. A photo the browser cannot open is
+refused, never sent as it was.
 
 Listings failing image requirements MUST NOT be published.
 

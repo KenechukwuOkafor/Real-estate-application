@@ -12,6 +12,27 @@ export function deriveAreaSuggestions(listings: ListingListItem[]) {
     .sort((left, right) => left.localeCompare(right));
 }
 
+/**
+ * What an agent is offered while typing an area.
+ *
+ * Unlike a seeker's filter, this may name an area with nothing in it yet: the
+ * agent is about to put something there. A spelling already in use wins, so
+ * "Hill Top" is not offered beside listings that say "Hilltop". This slows the
+ * drift ADR-037 describes; it does not fix it, and any text is still accepted.
+ */
+export function areaChoices(inUse: string[], known: readonly string[]) {
+  const seen = new Set<string>();
+
+  return [...inUse, ...known]
+    .filter((area) => {
+      const key = area.toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((left, right) => left.localeCompare(right));
+}
+
 export const PRICE_BANDS: Array<{
   label: string;
   maxPrice?: number;

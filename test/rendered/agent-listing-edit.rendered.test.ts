@@ -102,9 +102,14 @@ describe("agent listing edit", () => {
       "Agent (verified)",
     );
 
-    // A sublet, so the duration select and its month count must both be
-    // populated from the row rather than defaulted.
-    expect(page.html).toContain('value="sublet"');
+    // A sublet, so the duration and its month count must both come from the row
+    // rather than a default. The CHECKED radio: every duration is on the page
+    // as an option, so finding the value alone would pass for any listing.
+    const chosen = page.html
+      .match(/<input[^>]*name="rentalDuration"[^>]*>/g)
+      ?.filter((input) => /\schecked(=|\s|\/|>)/.test(input));
+    expect(chosen).toHaveLength(1);
+    expect(chosen?.[0]).toContain('value="sublet"');
     expect(page.html).toContain('value="6"');
   });
 

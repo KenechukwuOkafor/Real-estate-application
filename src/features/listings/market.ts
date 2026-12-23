@@ -10,3 +10,18 @@
  * and ADR-037 requires that fixed first.
  */
 export const CURRENT_MARKET = "Nsukka";
+
+/** The state the current town is in. Set with the town, never typed by an agent. */
+export const CURRENT_STATE = "Enugu";
+
+/**
+ * Areas of the current town, from the Listings domain document. Offered to
+ * agents as suggestions only: areas are free text until ADR-037 is resolved.
+ */
+export const KNOWN_AREAS = [
+  "Hilltop",
+  "Behind Flat",
+  "Beach",
+  "Odenigbo",
+  "Ihe/Owerre",
+] as const;
