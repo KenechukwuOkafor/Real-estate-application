@@ -668,6 +668,20 @@ asserted. The name was a field on a row, so it was assumed.
 - Write the assertion that would catch the feature being deleted, not the
   assertion that confirms it was written.
 
+## A guard in front can silence the alarm behind it
+
+The public agent page's view counter had a route, a service, a policy, tests for
+each, and an alert for views that matched nobody. It never counted one signed-out
+visit. The middleware protected `/api/agent(.*)`, which also matches
+`/api/agents/…`, so every signed-out call got a 404 before the route ran. The
+alert lives inside the route, so it could not fire either. Found in December 2026
+by opening the page as a signed-out visitor and reading the network log.
+
+Each part was tested by calling it directly, which starts behind the guard. The
+rule: **something meant for signed-out people is tested through the middleware.**
+`src/lib/auth/protected-routes.test.ts` now sorts every API route into public or
+protected, and a new route that is on neither list fails it.
+
 ---
 
 # Correctness Does Not Compose

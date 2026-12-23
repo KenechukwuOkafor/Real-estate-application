@@ -1,6 +1,8 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
+import { PROTECTED_ROUTES } from "@/lib/auth/protected-routes";
+
 /**
  * BR-OBS-001 (Critical): every request receives a Request ID.
  *
@@ -22,20 +24,7 @@ function resolveRequestId(inbound: string | null) {
   return inbound && SAFE_REQUEST_ID.test(inbound) ? inbound : crypto.randomUUID();
 }
 
-const isProtectedRoute = createRouteMatcher([
-  "/agent(.*)",
-  "/dashboard(.*)",
-  "/onboarding(.*)",
-  "/agent(.*)",
-  "/admin(.*)",
-  "/api/agent(.*)",
-  "/api/admin(.*)",
-  "/api/chats(.*)",
-  "/api/inspection-requests(.*)",
-  "/api/me(.*)",
-  "/api/reports(.*)",
-  "/api/saved-listings(.*)",
-]);
+const isProtectedRoute = createRouteMatcher(PROTECTED_ROUTES);
 
 export default clerkMiddleware(async (auth, req) => {
   if (isProtectedRoute(req)) {
