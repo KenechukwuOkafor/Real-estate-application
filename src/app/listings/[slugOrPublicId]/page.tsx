@@ -1,14 +1,21 @@
-/* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { RequestInspectionForm } from "@/features/listings/components/request-inspection-form";
-import { CopyUrlButton } from "@/features/listings/components/copy-url-button";
+import { ListingActionBar } from "@/features/listings/components/listing-action-bar";
+import { ListingGallery } from "@/features/listings/components/listing-gallery";
+import { SaveListingButton } from "@/features/listings/components/save-listing-button";
+import { ShareListingButton } from "@/features/listings/components/share-listing-button";
 import { ListingViewTracker } from "@/features/listings/components/listings-view-tracker";
-import { formatPriceNaira, formatPropertyType } from "@/features/listings/format";
+import {
+  formatAmenity,
+  formatPriceNaira,
+  formatPropertyType,
+} from "@/features/listings/format";
 import {
   formatListingTypeLine,
+  formatPriceTerm,
   formatRentalDuration,
   formatRentalPriceHeading,
 } from "@/features/listings/rental-duration";
@@ -85,116 +92,181 @@ export default async function ListingDetailPage({
     notFound();
   }
 
+  const price = formatPriceNaira(listing.priceNaira);
+  const duration = formatPriceTerm(
+    listing.rentalDuration,
+    listing.subletMonths,
+  );
+  const facts = [
+    formatListingTypeLine(
+      formatPropertyType(listing.propertyType),
+      listing.rentalDuration,
+    ),
+    // "2 Bedroom" already says how many; a self contain or a shop does not.
+    ...(listing.propertyType.endsWith("_bedroom")
+      ? []
+      : [
+          `${listing.bedrooms} ${listing.bedrooms === 1 ? "bedroom" : "bedrooms"}`,
+        ]),
+    `${listing.bathrooms} ${listing.bathrooms === 1 ? "bathroom" : "bathrooms"}`,
+  ];
+
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,_#f7f4ec_0%,_#efe7da_100%)] px-6 py-10 text-stone-900">
+    <main className="flex-1 bg-ground pb-28 text-ink lg:pb-16">
       <ListingViewTracker publicId={listing.publicId} />
 
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
-        <div className="flex items-center justify-between gap-4">
-          <Link className="text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors" href="/listings">
-            ← Back to listings
+      <div className="mx-auto w-full max-w-6xl px-4 md:px-6">
+        <div className="flex items-center justify-between gap-2 py-2">
+          <Link
+            className="-ml-2 flex h-11 items-center gap-1.5 rounded-control px-2 text-base font-medium hover:bg-sunken-strong"
+            href="/listings"
+          >
+            <span aria-hidden="true">←</span> All places
           </Link>
-          <CopyUrlButton url={listing.share.canonicalUrl} />
+          <div className="flex items-center">
+            <ShareListingButton
+              title={listing.title}
+              url={listing.share.canonicalUrl}
+            />
+            <SaveListingButton
+              listingPublicId={listing.publicId}
+              listingTitle={listing.title}
+            />
+          </div>
         </div>
 
-        <section className="rounded-[2rem] border border-stone-900/10 bg-white/80 p-8 shadow-[0_20px_80px_rgba(48,38,24,0.08)]">
-          <div className="flex flex-col gap-5">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <p className="text-sm uppercase tracking-[0.22em] text-stone-500">
-                  {formatListingTypeLine(
-                    formatPropertyType(listing.propertyType),
-                    listing.rentalDuration,
-                  )}
-                </p>
-                <h1 className="mt-2 text-4xl font-semibold tracking-tight md:text-5xl">
-                  {listing.title}
-                </h1>
-                <p className="mt-3 text-lg text-stone-600">
-                  {listing.area}, {listing.city}, {listing.state}
-                </p>
-              </div>
+        <ListingGallery images={listing.images} title={listing.title} />
 
-              <div className="rounded-[1.5rem] bg-emerald-50 px-5 py-4 text-right">
-                <p className="text-sm uppercase tracking-[0.2em] text-emerald-900/70">
+        <div className="mt-6 grid gap-10 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-balance md:text-4xl">
+              {listing.title}
+            </h1>
+            <p className="mt-1 text-base text-muted md:text-lg">
+              {listing.area}, {listing.city}, {listing.state}
+            </p>
+            <p className="mt-4 text-2xl font-bold tracking-tight lg:hidden">
+              {price}{" "}
+              <span className="text-base font-normal tracking-normal text-subtle">
+                {duration}
+              </span>
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {facts.map((fact) => (
+                <li
+                  className="rounded-full bg-sunken-strong px-4 py-2 text-base font-medium"
+                  key={fact}
+                >
+                  {fact}
+                </li>
+              ))}
+            </ul>
+
+            <section className="mt-8 border-t border-line pt-8">
+              <h2 className="text-xl font-semibold tracking-tight">
+                About this place
+              </h2>
+              <p className="mt-3 max-w-[65ch] whitespace-pre-line text-base leading-7 text-body">
+                {listing.description}
+              </p>
+            </section>
+
+            {listing.amenities.length > 0 ? (
+              <section className="mt-8 border-t border-line pt-8">
+                <h2 className="text-xl font-semibold tracking-tight">
+                  What it has
+                </h2>
+                <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-base text-body md:grid-cols-3">
+                  {listing.amenities.map((amenity) => (
+                    <li className="flex items-start gap-2.5" key={amenity}>
+                      <Tick />
+                      {formatAmenity(amenity)}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            <section className="mt-8 border-t border-line pt-8">
+              <h2 className="text-xl font-semibold tracking-tight">
+                Listed by {listing.agent.displayName}
+              </h2>
+              <ul className="mt-4 flex flex-col gap-3 text-base leading-6 text-body">
+                {/*
+                  Two claims, kept apart, because two different things were
+                  checked: the agent's documents and this listing. Neither says
+                  anyone from Ruvo visited, because nobody did.
+                */}
+                {listing.agent.isVerified ? (
+                  <li className="flex items-start gap-2.5">
+                    <Tick />
+                    <span>
+                      <strong className="font-semibold text-ink">
+                        Verified agent.
+                      </strong>{" "}
+                      We reviewed their documents before they could list.
+                    </span>
+                  </li>
+                ) : null}
+                <li className="flex items-start gap-2.5">
+                  <Tick />
+                  <span>
+                    <strong className="font-semibold text-ink">
+                      Reviewed listing.
+                    </strong>{" "}
+                    A moderator approved it before it went live.
+                  </span>
+                </li>
+              </ul>
+              <p className="mt-5 rounded-tile bg-attention-surface px-4 py-3 text-base leading-6 text-attention-ink">
+                Visit in person before you pay anyone.
+              </p>
+            </section>
+          </div>
+
+          <aside>
+            <div
+              className="scroll-mt-4 rounded-card border border-line p-5 shadow-raised lg:sticky lg:top-6"
+              id="request-inspection"
+            >
+              <div className="mb-5 hidden border-b border-line pb-5 lg:block">
+                <p className="text-sm text-subtle">
                   {formatRentalPriceHeading(listing.rentalDuration)}
                 </p>
-                <p className="mt-2 text-3xl font-semibold text-emerald-950">
-                  {formatPriceNaira(listing.priceNaira)}
-                </p>
-                <p className="mt-1 text-sm text-emerald-900/70">
-                  {formatRentalDuration(listing.rentalDuration, listing.subletMonths)}
+                <p className="text-3xl font-bold tracking-tight">
+                  {price}{" "}
+                  <span className="text-base font-normal tracking-normal text-subtle">
+                    {duration}
+                  </span>
                 </p>
               </div>
+              <RequestInspectionForm listingId={listing.id} />
             </div>
-
-            <div className="grid gap-4 md:grid-cols-4">
-              <div className="rounded-3xl bg-stone-50 p-4">
-                <p className="text-sm text-stone-500">Bedrooms</p>
-                <p className="mt-2 text-2xl font-semibold">{listing.bedrooms}</p>
-              </div>
-              <div className="rounded-3xl bg-stone-50 p-4">
-                <p className="text-sm text-stone-500">Bathrooms</p>
-                <p className="mt-2 text-2xl font-semibold">{listing.bathrooms}</p>
-              </div>
-              <div className="rounded-3xl bg-stone-50 p-4">
-                <p className="text-sm text-stone-500">Agent</p>
-                <p className="mt-2 text-2xl font-semibold">
-                  {listing.agent.displayName}
-                </p>
-              </div>
-              <div className="rounded-3xl bg-stone-50 p-4">
-                <p className="text-sm text-stone-500">Trust</p>
-                <p className="mt-2 text-xl font-semibold">
-                  {listing.agent.isVerified ? (
-                    <span className="text-emerald-800">Verified ✓</span>
-                  ) : (
-                    <span className="text-stone-600">Unverified</span>
-                  )}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="grid gap-4 lg:grid-cols-[1.3fr_0.7fr]">
-          <div className="grid gap-4 md:grid-cols-2">
-            {listing.images.map((image) => (
-              <div
-                key={image.id}
-                className="overflow-hidden rounded-[1.5rem] border border-stone-900/10 bg-white shadow-[0_16px_40px_rgba(48,38,24,0.06)]"
-              >
-                <img
-                  alt={listing.title}
-                  className="h-full w-full object-cover"
-                  src={image.url ?? undefined}
-                />
-              </div>
-            ))}
-          </div>
-
-          <aside className="rounded-[2rem] border border-stone-900/10 bg-white/80 p-6 shadow-[0_20px_80px_rgba(48,38,24,0.08)]">
-            <h2 className="text-2xl font-semibold">Listing details</h2>
-            <p className="mt-4 leading-8 text-stone-700">
-              {listing.description}
-            </p>
-
-            <div className="mt-6 flex flex-wrap gap-2">
-              {listing.amenities.map((amenity) => (
-                <span
-                  key={amenity}
-                  className="rounded-full bg-stone-100 px-3 py-2 text-sm text-stone-700"
-                >
-                  {amenity.replaceAll("_", " ")}
-                </span>
-              ))}
-            </div>
-
-            <RequestInspectionForm listingId={listing.id} />
           </aside>
-        </section>
+        </div>
       </div>
+
+      <ListingActionBar
+        duration={duration}
+        price={price}
+        targetId="request-inspection"
+      />
     </main>
+  );
+}
+
+function Tick() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="mt-0.5 h-5 w-5 shrink-0 text-verified"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      viewBox="0 0 24 24"
+    >
+      <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
@@ -228,17 +300,17 @@ function ListingAbsence({
   const taken = absence.reason === "taken";
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,_#f7f4ec_0%,_#efe7da_100%)] px-6 py-10 text-stone-900">
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
+    <main className="flex-1 bg-ground px-4 pb-16 pt-2 text-ink md:px-6">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
         <Link
-          className="text-sm font-medium text-stone-600 transition-colors hover:text-stone-900"
+          className="-ml-2 flex h-11 items-center gap-1.5 self-start rounded-control px-2 text-base font-medium hover:bg-sunken-strong"
           href="/listings"
         >
-          ← Back to listings
+          <span aria-hidden="true">←</span> All places
         </Link>
 
-        <section className="rounded-[2rem] border border-stone-900/10 bg-white/80 p-8 shadow-[0_20px_80px_rgba(48,38,24,0.08)]">
-          <p className="text-sm uppercase tracking-[0.22em] text-stone-500">
+        <section className="rounded-card bg-sunken p-6 md:p-10">
+          <p className="text-base font-medium text-muted">
             {taken ? "No longer available" : "No longer listed"}
           </p>
           {/*
@@ -246,14 +318,14 @@ function ListingAbsence({
             saved rather than wondering whether the link was wrong after all.
             Identifying it is the entire job of the four columns we return.
           */}
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-4xl">
             {absence.title}
           </h1>
-          <p className="mt-2 text-sm text-stone-600">
+          <p className="mt-1 text-base text-muted">
             {absence.area}, {absence.city}
           </p>
 
-          <p className="mt-6 max-w-2xl text-base leading-8 text-stone-700">
+          <p className="mt-5 max-w-[65ch] text-base leading-7 text-body">
             {taken
               ? "This place has been taken, so it is not accepting inspection requests at the moment. Student lets usually come free again at the end of the year, so it may reappear here."
               : "This listing has been removed by the agent and is not coming back. The property may be listed again later under a new listing."}

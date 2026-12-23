@@ -44,6 +44,13 @@ export function formatListingStatus(value: string) {
   return labels[value] ?? value.replaceAll("_", " ");
 }
 
+/** "near_campus" → "Near campus". Amenities are free-form keys, not an enum. */
+export function formatAmenity(value: string) {
+  const words = value.replaceAll("_", " ").trim();
+  const sentence = words.charAt(0).toUpperCase() + words.slice(1);
+  return sentence.replace(/^Pop\b/, "POP");
+}
+
 export function buildListingHref(slug: string, publicId: string) {
   return `/listings/${slug}--${publicId}`;
 }
