@@ -67,35 +67,24 @@ export function AccountMenu() {
 
   if (!isSignedIn) {
     return (
-      <div className="flex items-center gap-1.5">
-        <SignUpButton mode="modal">
-          <button
-            className="whitespace-nowrap rounded-full bg-stone-900 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-stone-800"
-            type="button"
-          >
-            Get started
-          </button>
-        </SignUpButton>
-
+      <div className="flex items-center gap-1">
         <SignInButton mode="modal">
           <button
-            aria-label="Sign in"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-600 transition-colors hover:bg-stone-200"
+            className="h-11 whitespace-nowrap rounded-control px-3 text-sm font-medium text-ink transition-colors hover:bg-sunken-strong"
             type="button"
           >
-            <svg
-              aria-hidden="true"
-              className="h-4 w-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.8}
-              viewBox="0 0 24 24"
-            >
-              <circle cx="12" cy="8" r="3.5" />
-              <path d="M5 19c1.6-3.2 4-4.8 7-4.8s5.4 1.6 7 4.8" strokeLinecap="round" />
-            </svg>
+            Sign in
           </button>
         </SignInButton>
+
+        <SignUpButton mode="modal">
+          <button
+            className="h-11 whitespace-nowrap rounded-control bg-action px-4 text-sm font-semibold text-on-action transition-colors hover:bg-action-hover"
+            type="button"
+          >
+            Sign up
+          </button>
+        </SignUpButton>
       </div>
     );
   }
