@@ -789,6 +789,31 @@ A slice that changes what a page says has to look at the page.
 
 ---
 
+# A Server Test Cannot See the Browser Build
+
+## The instance
+
+Every upload from a real browser failed before it began: listing photos, agent
+photos and verification documents. So no real agent could have been verified.
+
+The browser client read its two settings through `appEnv`, which looks them up
+by name. Next.js puts a setting into browser code by replacing the literal text
+`process.env.NEXT_PUBLIC_…`, and cannot see through a lookup. On a server, and
+therefore in every test, the lookup works. The rendered suites read HTML and
+never run the page, so they passed too. It was found in December 2026 by walking
+through "Add a listing" in Chrome.
+
+## The rule
+
+**A flow that depends on browser code is not working until it has been done once
+in a browser.** Reading it, type-checking it and testing it on a server are all
+compatible with it never having worked.
+
+`src/lib/client-env.test.ts` reads the source of every client file and refuses a
+setting reached through `appEnv` or by name.
+
+---
+
 # Anything Not in Git Is Not in the System
 
 > If a fresh clone cannot reproduce it, it is not part of the system — it is
