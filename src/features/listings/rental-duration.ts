@@ -48,6 +48,20 @@ export function formatRentalDuration(
 }
 
 /**
+ * The duration when it directly follows the price in a sentence.
+ *
+ * "₦180,000 6 months" leaves the reader to guess whether that is a rate. "for 6
+ * months" says the price buys the whole run. Rates already read correctly.
+ */
+export function formatPriceTerm(
+  duration: RentalDuration,
+  subletMonths: number | null,
+) {
+  const label = formatRentalDuration(duration, subletMonths);
+  return duration === "sublet" && subletMonths !== null ? `for ${label}` : label;
+}
+
+/**
  * The heading above a price on the listing detail page.
  *
  * Previously the literal "Annual price", duplicated from the card's label and

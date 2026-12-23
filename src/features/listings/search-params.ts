@@ -42,6 +42,62 @@ export function countActiveFilters(searchParams: URLSearchParams) {
   return ACTIVE_FILTER_KEYS.filter((key) => searchParams.get(key)).length;
 }
 
+/** What a seeker can set from the filter bar. Empty string means "any". */
+export type ListingFilterDraft = {
+  area: string;
+  bedrooms: string;
+  maxPrice: string;
+  minPrice: string;
+  propertyType: string;
+  rentalDuration: string;
+};
+
+export function readFilterDraft(searchParams: URLSearchParams): ListingFilterDraft {
+  return {
+    area: searchParams.get("area") ?? "",
+    bedrooms: searchParams.get("bedrooms") ?? "",
+    maxPrice: searchParams.get("maxPrice") ?? "",
+    minPrice: searchParams.get("minPrice") ?? "",
+    propertyType: searchParams.get("propertyType") ?? "",
+    rentalDuration: searchParams.get("rentalDuration") ?? "",
+  };
+}
+
+/**
+ * The next query string after a filter change.
+ *
+ * Always drops the cursor: it points into the previous result set, and keeping
+ * it would start the new one part-way through. Parameters the change does not
+ * mention (sort, city) survive.
+ */
+export function updateFilterQuery(
+  current: URLSearchParams,
+  changes: Record<string, string | undefined>,
+) {
+  const next = new URLSearchParams(current.toString());
+
+  for (const [key, value] of Object.entries(changes)) {
+    if (value) {
+      next.set(key, value);
+    } else {
+      next.delete(key);
+    }
+  }
+
+  const min = next.get("minPrice");
+  const max = next.get("maxPrice");
+
+  // A budget typed the wrong way round matches nothing, and an empty page is a
+  // poor way to say so. The intent is unambiguous.
+  if (min && max && Number(min) > Number(max)) {
+    next.set("minPrice", max);
+    next.set("maxPrice", min);
+  }
+
+  next.delete("cursor");
+  return next.toString();
+}
+
 export function buildListingSearchQuery(
   filters: ListingListFilters,
   overrides?: Partial<ListingListFilters>,

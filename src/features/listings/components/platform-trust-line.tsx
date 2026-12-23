@@ -18,10 +18,10 @@
  */
 export function PlatformTrustLine() {
   return (
-    <p className="flex items-center justify-center gap-2 text-xs text-stone-600">
+    <p className="flex items-start gap-2 text-sm text-muted">
       <svg
         aria-hidden="true"
-        className="h-3.5 w-3.5 shrink-0 text-emerald-700"
+        className="mt-0.5 h-4 w-4 shrink-0 text-verified"
         fill="none"
         stroke="currentColor"
         strokeWidth={2}

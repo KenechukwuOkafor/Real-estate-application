@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 
 import { AppShellHeader } from "@/components/app-shell-header";
+import { CURRENT_MARKET } from "@/features/listings/market";
 import "./globals.css";
 
 const inter = Inter({
@@ -22,9 +23,9 @@ const inter = Inter({
  * identity-verified.
  */
 export const metadata: Metadata = {
-  title: "Ruvo — Verified rentals in Nsukka",
+  title: `Ruvo — Reviewed rentals in ${CURRENT_MARKET}`,
   description:
-    "Browse rentals in Nsukka. Every listing is reviewed before publishing, priced upfront, and open for an inspection request in-app.",
+    `Browse rentals in ${CURRENT_MARKET}. Every listing is reviewed before publishing, priced upfront, and open for an inspection request in-app.`,
 };
 
 export default function RootLayout({

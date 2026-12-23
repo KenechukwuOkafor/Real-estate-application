@@ -4,14 +4,13 @@ import { formatPriceNaira } from "@/features/listings/format";
 import {
   getListingPropertyTypeLabel,
   getListingRentalDurationLabel,
-  getListingSortLabel,
 } from "@/features/listings/options";
 import { buildListingSearchQuery } from "@/features/listings/search-params";
 import type { ListingListFilters } from "@/features/listings/types";
 
 type ActiveListingFiltersProps = {
   filters: ListingListFilters;
-  listingCount: number;
+  pathname: string;
 };
 
 type FilterChip = {
@@ -19,150 +18,129 @@ type FilterChip = {
   label: string;
 };
 
-function buildFilterChips(filters: ListingListFilters): FilterChip[] {
+function buildFilterChips(
+  filters: ListingListFilters,
+  pathname: string,
+): FilterChip[] {
   const chips: FilterChip[] = [];
 
   if (filters.area) {
     chips.push({
-      href: `/listings?${buildListingSearchQuery(filters, {
+      href: `${pathname}?${buildListingSearchQuery(filters, {
         area: undefined,
         cursor: undefined,
       })}`,
-      label: `Area: ${filters.area}`,
+      label: `${filters.area}`,
     });
   }
 
   if (filters.propertyType) {
     chips.push({
-      href: `/listings?${buildListingSearchQuery(filters, {
+      href: `${pathname}?${buildListingSearchQuery(filters, {
         cursor: undefined,
         propertyType: undefined,
       })}`,
-      label: `Type: ${getListingPropertyTypeLabel(filters.propertyType)}`,
+      label: `${getListingPropertyTypeLabel(filters.propertyType)}`,
     });
   }
 
   if (filters.rentalDuration) {
     chips.push({
-      href: `/listings?${buildListingSearchQuery(filters, {
+      href: `${pathname}?${buildListingSearchQuery(filters, {
         cursor: undefined,
         rentalDuration: undefined,
       })}`,
-      label: `Duration: ${getListingRentalDurationLabel(filters.rentalDuration)}`,
+      label: `${getListingRentalDurationLabel(filters.rentalDuration)}`,
     });
   }
 
   if (typeof filters.bedrooms === "number") {
     chips.push({
-      href: `/listings?${buildListingSearchQuery(filters, {
+      href: `${pathname}?${buildListingSearchQuery(filters, {
         bedrooms: undefined,
         cursor: undefined,
       })}`,
-      label: `Bedrooms: ${filters.bedrooms}`,
+      label: `${filters.bedrooms} ${filters.bedrooms === 1 ? "bedroom" : "bedrooms"}`,
     });
   }
 
   if (typeof filters.minPrice === "number") {
     chips.push({
-      href: `/listings?${buildListingSearchQuery(filters, {
+      href: `${pathname}?${buildListingSearchQuery(filters, {
         cursor: undefined,
         minPrice: undefined,
       })}`,
-      label: `Min: ${formatPriceNaira(filters.minPrice)}`,
+      label: `From ${formatPriceNaira(filters.minPrice)}`,
     });
   }
 
   if (typeof filters.maxPrice === "number") {
     chips.push({
-      href: `/listings?${buildListingSearchQuery(filters, {
+      href: `${pathname}?${buildListingSearchQuery(filters, {
         cursor: undefined,
         maxPrice: undefined,
       })}`,
-      label: `Max: ${formatPriceNaira(filters.maxPrice)}`,
+      label: `Up to ${formatPriceNaira(filters.maxPrice)}`,
     });
   }
 
   if (filters.city) {
     chips.push({
-      href: `/listings?${buildListingSearchQuery(filters, {
+      href: `${pathname}?${buildListingSearchQuery(filters, {
         city: undefined,
         cursor: undefined,
       })}`,
-      label: `City: ${filters.city}`,
+      label: `${filters.city}`,
     });
   }
 
   if (filters.state) {
     chips.push({
-      href: `/listings?${buildListingSearchQuery(filters, {
+      href: `${pathname}?${buildListingSearchQuery(filters, {
         cursor: undefined,
         state: undefined,
       })}`,
-      label: `State: ${filters.state}`,
-    });
-  }
-
-  if (filters.sort !== "newest") {
-    chips.push({
-      href: `/listings?${buildListingSearchQuery(filters, {
-        cursor: undefined,
-        sort: "newest",
-      })}`,
-      label: `Sort: ${getListingSortLabel(filters.sort)}`,
+      label: `${filters.state}`,
     });
   }
 
   return chips;
 }
 
+/** What is applied, each removable on its own. Nothing when nothing is. */
 export function ActiveListingFilters({
   filters,
-  listingCount,
+  pathname,
 }: ActiveListingFiltersProps) {
-  const chips = buildFilterChips(filters);
-  const hasActiveFilters = chips.length > 0;
+  const chips = buildFilterChips(filters, pathname);
+
+  if (chips.length === 0) {
+    return null;
+  }
 
   return (
-    <section className="rounded-[2rem] border border-stone-900/10 bg-white/80 p-6 shadow-[0_20px_80px_rgba(48,38,24,0.08)]">
-      <div className="flex flex-col gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-semibold text-stone-900">
-              {listingCount} listing{listingCount === 1 ? "" : "s"}
-              {hasActiveFilters ? " matched" : " available"}
-            </h2>
-            <p className="mt-1 text-sm text-stone-500">
-              {hasActiveFilters
-                ? "Filtered results — click any tag below to remove it."
-                : "All verified listings in Nsukka, newest first."}
-            </p>
-          </div>
-
-          <span className="rounded-full bg-stone-100 px-4 py-2 text-sm text-stone-600">
-            {getListingSortLabel(filters.sort)}
+    <div className="flex flex-wrap items-center gap-2">
+      {chips.map((chip) => (
+        <Link
+          aria-label={`Remove filter: ${chip.label}`}
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-sunken-strong px-4 text-sm font-medium text-ink hover:bg-track"
+          href={chip.href}
+          key={chip.label}
+          scroll={false}
+        >
+          {chip.label}
+          <span aria-hidden="true" className="text-base text-subtle">
+            ×
           </span>
-        </div>
-
-        {hasActiveFilters ? (
-          <div className="flex flex-wrap gap-2">
-            {chips.map((chip) => (
-              <Link
-                key={chip.label}
-                className="rounded-full border border-stone-900/10 bg-stone-50 px-3.5 py-1.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100"
-                href={chip.href}
-              >
-                {chip.label} ×
-              </Link>
-            ))}
-            <Link
-              className="rounded-full bg-stone-900 px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-stone-800"
-              href="/listings"
-            >
-              Clear all
-            </Link>
-          </div>
-        ) : null}
-      </div>
-    </section>
+        </Link>
+      ))}
+      <Link
+        className="inline-flex h-10 items-center px-2 text-sm font-medium text-body underline underline-offset-4"
+        href={pathname}
+        scroll={false}
+      >
+        Clear all
+      </Link>
+    </div>
   );
 }

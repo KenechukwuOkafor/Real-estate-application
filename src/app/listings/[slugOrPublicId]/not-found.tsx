@@ -2,19 +2,19 @@ import Link from "next/link";
 
 export default function ListingNotFoundPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[linear-gradient(180deg,_#f7f4ec_0%,_#efe7da_100%)] px-6 py-10">
-      <div className="max-w-xl rounded-[2rem] border border-stone-900/10 bg-white/85 p-10 text-center shadow-[0_20px_80px_rgba(48,38,24,0.08)]">
-        <p className="text-sm font-medium uppercase tracking-[0.24em] text-stone-500">
+    <main className="flex flex-1 items-center justify-center bg-ground px-4 py-16">
+      <div className="max-w-lg text-center">
+        <p className="text-sm font-medium text-subtle">
           Listing unavailable
         </p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-stone-900">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-ink">
           This property is no longer available.
         </h1>
-        <p className="mt-4 text-lg leading-8 text-stone-700">
+        <p className="mt-3 text-base leading-7 text-body">
           The listing may have been removed, archived, or is no longer public.
         </p>
         <Link
-          className="mt-8 inline-flex rounded-full bg-stone-900 px-5 py-3 text-sm font-medium text-white"
+          className="mt-6 inline-flex h-12 items-center rounded-control bg-action px-5 text-base font-semibold text-on-action hover:bg-action-hover"
           href="/listings"
         >
           Browse other listings

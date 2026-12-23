@@ -36,16 +36,21 @@ export function RequestInspectionForm({
     setSuccess(null);
     setError(null);
 
-    const response = await fetch("/api/inspection-requests", {
-      body: JSON.stringify({
-        listingId,
-        message,
-      }),
-      headers: {
-        "Content-Type": "application/json",
-      },
-      method: "POST",
-    });
+    let response: Response;
+
+    try {
+      response = await fetch("/api/inspection-requests", {
+        body: JSON.stringify({ listingId, message }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
+      });
+    } catch {
+      // The request never arrived. Without this the button stayed on
+      // "Sending…" for good, on exactly the connections our seekers have.
+      setError("We could not send that. Check your connection and try again.");
+      setIsSubmitting(false);
+      return;
+    }
 
     const payload = (await response.json().catch(() => null)) as
       | {
@@ -77,53 +82,64 @@ export function RequestInspectionForm({
     setIsSubmitting(false);
   }
 
+  if (success) {
+    return (
+      <div role="status">
+        <h2 className="text-lg font-semibold text-ink">Request sent</h2>
+        <p className="mt-1 text-base leading-7 text-body">{success}</p>
+        {chatId ? (
+          <Link
+            className="mt-4 flex h-12 items-center justify-center rounded-control bg-action px-5 text-base font-semibold text-on-action hover:bg-action-hover"
+            href={`/chats/${chatId}`}
+          >
+            Open chat
+          </Link>
+        ) : null}
+      </div>
+    );
+  }
+
   return (
-    <div className="mt-8 rounded-[1.5rem] border border-stone-900/10 bg-white p-5">
-      <h3 className="text-lg font-semibold text-stone-900">Request inspection</h3>
-      <p className="mt-2 text-sm leading-6 text-stone-600">
-        Start the first serious step with the agent. A successful request opens an
-        inspection chat and stays active for 48 hours.
+    <div>
+      <h2 className="text-lg font-semibold text-ink">Ask to see this place</h2>
+      <p className="mt-1 text-base leading-7 text-muted">
+        The agent has 48 hours to answer. A chat opens when you send.
       </p>
 
       {!isSignedIn ? (
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <p className="text-sm text-stone-700">You need an account before requesting.</p>
-          <SignInButton mode="modal">
-            <button className="rounded-full bg-stone-900 px-4 py-2 text-sm font-medium text-white">
-              Sign in to continue
-            </button>
-          </SignInButton>
-        </div>
+        <SignInButton mode="modal">
+          <button
+            className="mt-4 h-12 w-full rounded-control bg-action px-5 text-base font-semibold text-on-action hover:bg-action-hover"
+            type="button"
+          >
+            Sign in to request inspection
+          </button>
+        </SignInButton>
       ) : (
         <form className="mt-4 flex flex-col gap-3" onSubmit={onSubmit}>
-          <textarea
-            className="min-h-28 rounded-2xl border border-stone-900/10 bg-stone-50 px-4 py-3 text-sm text-stone-800"
-            maxLength={500}
-            onChange={(event) => setMessage(event.target.value)}
-            value={message}
-          />
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-xs text-stone-500">{message.trim().length}/500</p>
-            <button
-              className="rounded-full bg-stone-900 px-5 py-3 text-sm font-medium text-white disabled:opacity-60"
-              disabled={isSubmitting}
-              type="submit"
-            >
-              {isSubmitting ? "Requesting..." : "Request inspection"}
-            </button>
-          </div>
+          <label className="flex flex-col gap-1.5 text-sm font-medium text-body">
+            Your message
+            <textarea
+              className="min-h-28 rounded-field border border-line-strong bg-paper px-3 py-2.5 text-base font-normal leading-6 text-ink"
+              maxLength={500}
+              onChange={(event) => setMessage(event.target.value)}
+              value={message}
+            />
+          </label>
+          <button
+            className="h-12 w-full rounded-control bg-action px-5 text-base font-semibold text-on-action hover:bg-action-hover disabled:opacity-60"
+            disabled={isSubmitting}
+            type="submit"
+          >
+            {isSubmitting ? "Sending…" : "Request inspection"}
+          </button>
         </form>
       )}
 
-      {error ? <p className="mt-3 text-sm text-rose-700">{error}</p> : null}
-      {success ? <p className="mt-3 text-sm text-emerald-700">{success}</p> : null}
-      {chatId ? (
-        <Link
-          className="mt-3 inline-flex rounded-full bg-stone-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-stone-800"
-          href={`/chats/${chatId}`}
-        >
-          Open chat →
-        </Link>
+      {error ? (
+        <p className="mt-3 text-base text-fix" role="alert">
+          {error}
+        </p>
       ) : null}
     </div>
   );

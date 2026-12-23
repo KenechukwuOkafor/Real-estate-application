@@ -8,32 +8,35 @@ import {
 } from "@/features/listings/format";
 import {
   formatListingTypeLine,
-  formatRentalDuration,
+  formatPriceTerm,
 } from "@/features/listings/rental-duration";
 import { SaveListingButton } from "@/features/listings/components/save-listing-button";
 import type { ListingListItem } from "@/features/listings/types";
 
 type ListingCardProps = {
+  /** Above the fold: fetch the photo now instead of lazily. */
+  isPriority?: boolean;
   listing: ListingListItem;
 };
 
-export function ListingCard({ listing }: ListingCardProps) {
+export function ListingCard({ isPriority = false, listing }: ListingCardProps) {
   return (
-    <article className="group relative overflow-hidden rounded-[1.5rem] border border-stone-900/10 bg-white shadow-[0_18px_50px_rgba(48,38,24,0.08)] transition-transform duration-200 hover:-translate-y-1">
-      <div className="relative aspect-[2/1] bg-stone-200 md:aspect-[4/3]">
+    <article className="group relative">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-track">
         {listing.coverImageUrl ? (
           <img
             alt=""
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+            fetchPriority={isPriority ? "high" : "auto"}
+            loading={isPriority ? "eager" : "lazy"}
             src={listing.coverImageUrl}
           />
         ) : (
           <div
             aria-hidden="true"
-            className="flex h-full items-center justify-center bg-[linear-gradient(135deg,_#d9d2c4,_#ece6d8)] text-sm uppercase tracking-[0.25em] text-stone-600"
+            className="flex h-full items-center justify-center bg-(image:--gradient-placeholder) text-sm text-subtle"
           >
-            Ruvo
+            Photo unavailable
           </div>
         )}
 
@@ -45,21 +48,27 @@ export function ListingCard({ listing }: ListingCardProps) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 p-4">
-        <div className="flex items-baseline justify-between gap-2">
-          <p className="text-xl font-semibold tracking-tight text-stone-900">
+      <div className="flex flex-col gap-0.5 pt-3">
+        <p className="text-lg text-ink">
+          <span className="font-bold tracking-tight">
             {formatPriceNaira(listing.priceNaira)}
-          </p>
-          <span className="text-xs text-stone-500">
-            {formatRentalDuration(listing.rentalDuration, listing.subletMonths)}
+          </span>{" "}
+          <span className="text-base text-subtle">
+            {formatPriceTerm(listing.rentalDuration, listing.subletMonths)}
           </span>
-        </div>
+        </p>
 
-        <p className="text-sm uppercase tracking-[0.18em] text-stone-500">
+        <h3 className="truncate text-base font-medium text-ink">
+          {listing.title}
+        </h3>
+
+        <p className="text-base text-subtle">
           {formatListingTypeLine(
             formatPropertyType(listing.propertyType),
             listing.rentalDuration,
-          )}
+          )}{" "}
+          · {listing.bathrooms} {listing.bathrooms === 1 ? "bath" : "baths"} ·{" "}
+          {listing.area}
         </p>
 
         {/*
@@ -84,9 +93,6 @@ export function ListingCard({ listing }: ListingCardProps) {
           inspection_requests has no anon grants at all, so a signed-out seeker
           can currently read nothing about it.
         */}
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-sm text-stone-700">{listing.area}</span>
-        </div>
       </div>
 
       {/*
@@ -95,7 +101,7 @@ export function ListingCard({ listing }: ListingCardProps) {
       */}
       <Link
         aria-label={listing.title}
-        className="absolute inset-0 z-0"
+        className="absolute inset-0 z-0 rounded-card"
         href={buildListingHref(listing.slug, listing.publicId)}
       />
     </article>

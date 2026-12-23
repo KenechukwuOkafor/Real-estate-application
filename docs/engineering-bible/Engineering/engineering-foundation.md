@@ -186,6 +186,46 @@ Technology substitutions require architectural approval.
 
 ---
 
+# Visual Direction
+
+Adopted December 2026, starting with the browse and listing pages.
+
+**Photographs carry the colour; the interface stays out of the way.** The
+ground is white, text is near-black, borders are hairlines, and there is one
+brand green. The earlier sand palette, large radii and tracked capitals made
+every block look equally important and pushed the first home below the fold.
+
+- **Green means "Ruvo stands behind this" or "do this next".** It marks the
+  primary action and the trust signal, and nothing else. Selected filters are
+  ink, so a filter never looks like an endorsement.
+- **The brand is not a town.** Nsukka is where Ruvo starts. Copy that states
+  where Ruvo is open reads `CURRENT_MARKET`, and never says "near you", because
+  Ruvo does not know where the visitor is.
+- **A home is visible on the first phone screen.** Anything placed above the
+  results has to earn that space.
+- **A listing page leads with its photographs,** and price and "Request
+  inspection" stay in reach on a phone.
+- **Browsing exists once.** `/` and `/listings` render the same component. They
+  had drifted into two designs with different filters.
+- **Text is 16px by default and touch targets are at least 40px,** 44px or more
+  for primary controls (ADR-008).
+- **Colour, radius and shadow come from the role tokens in `globals.css`.** Raw
+  palette classes are not added to new work.
+
+The agent portal keeps the sand values through its own token block until its
+slice. The dashboard, chats and admin pages still use raw palette classes.
+
+**There is no `loading.tsx` above the listing page, on purpose.** Streaming a
+fallback commits a 200 before `notFound()` runs, so a missing listing would stop
+returning 404. A skeleton for the browse pages needs a route group that excludes
+the detail route.
+
+shadcn/ui remains the approved kit but is not installed. The filter dialog and
+photo viewer use the native `<dialog>`, which covers focus and Escape without a
+dependency.
+
+---
+
 # Technology Selection Principles
 
 Technologies are selected according to:

@@ -3,14 +3,20 @@ import type { ListingListItem } from "@/features/listings/types";
 import { ListingCard } from "@/features/listings/components/listing-card";
 
 type ListingGridProps = {
+  /** How many leading cards load their photo eagerly. */
+  eagerCount?: number;
   listings: ListingListItem[];
 };
 
-export function ListingGrid({ listings }: ListingGridProps) {
+export function ListingGrid({ eagerCount = 0, listings }: ListingGridProps) {
   return (
-    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-      {listings.map((listing) => (
-        <ListingCard key={listing.id} listing={listing} />
+    <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {listings.map((listing, index) => (
+        <ListingCard
+          isPriority={index < eagerCount}
+          key={listing.id}
+          listing={listing}
+        />
       ))}
     </div>
   );

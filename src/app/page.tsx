@@ -1,114 +1,89 @@
 import type { Metadata } from "next";
 
-import { ListingFeed } from "@/features/listings/components/listing-feed";
-import { ListingSearchBar } from "@/features/listings/components/listing-search-bar";
-import { PlatformTrustLine } from "@/features/listings/components/platform-trust-line";
-import { PropertyTypeTiles } from "@/features/listings/components/property-type-tiles";
-import { parseListingListFilters } from "@/features/listings/parsers";
-import {
-  buildListingSearchQuery,
-  countActiveFilters,
-  toSearchParams,
-} from "@/features/listings/search-params";
-import { EMPTY_STATE_FALLBACK_LIMIT } from "@/features/listings/constants";
-import { deriveAreaSuggestions } from "@/features/listings/suggestions";
+import { ListingBrowse } from "@/features/listings/components/listing-browse";
+import { CURRENT_MARKET } from "@/features/listings/market";
 import { getAuthContext } from "@/lib/auth/clerk";
-import {
-  listPublicListings,
-  listRecentPublicListings,
-} from "@/server/services/public-listings-service";
+import { loadListingBrowse } from "@/server/services/listing-browse-service";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Ruvo — Verified rentals in Nsukka",
+  title: `Ruvo — Reviewed rentals in ${CURRENT_MARKET}`,
   description:
-    "Browse rentals in Nsukka. Every listing is reviewed before publishing.",
+    `Browse rentals in ${CURRENT_MARKET}. Every listing is reviewed before publishing.`,
 };
 
 type HomePageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
+/** Each step describes behaviour that exists. Nothing here is a promise. */
+const STEPS = [
+  {
+    body: "A moderator reviews every listing before it goes live, and the price is always shown.",
+    title: "Browse reviewed places",
+  },
+  {
+    body: "Send a request from any listing. The agent has 48 hours to answer, and a chat opens for that place.",
+    title: "Ask to see it",
+  },
+  {
+    body: "Visit in person before you pay anyone. If it is not right, keep looking.",
+    title: "Visit, then decide",
+  },
+];
+
 export default async function HomePage({ searchParams }: HomePageProps) {
-  const resolved = toSearchParams(await searchParams);
-  const filters = parseListingListFilters(resolved);
-  const [result, authState] = await Promise.all([
-    listPublicListings(filters),
+  const [browse, authState] = await Promise.all([
+    loadListingBrowse(await searchParams),
     getAuthContext(),
   ]);
-
   const isSignedIn = Boolean(authState.userId);
-  const activeFilterCount = countActiveFilters(resolved);
-  const query = buildListingSearchQuery(filters);
-
-  // Only for a seeker who has actually filtered themselves into a dead end.
-  // Every other request pays nothing for this.
-  const fallback =
-    result.items.length === 0 && activeFilterCount > 0
-      ? await listRecentPublicListings(EMPTY_STATE_FALLBACK_LIMIT)
-      : null;
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,_#f7f4ec_0%,_#f0eadf_100%)] text-stone-900">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-5 py-2 md:gap-7 md:py-8">
+    <main className="flex-1 bg-ground text-ink">
+      <div className="mx-auto w-full max-w-7xl px-4 py-4 md:px-6 md:py-8">
         {!isSignedIn ? (
-          <section className="text-center md:pt-2">
-            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-900">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-              Live in Nsukka, Enugu
-            </span>
-
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight md:mt-3 md:text-4xl">
-              Verified rentals. No surprises.
+          <section className="mb-4 md:mb-6 md:pt-6">
+            <h1 className="text-3xl font-bold tracking-tight text-balance md:text-5xl">
+              Find affordable properties in {CURRENT_MARKET}
             </h1>
-
-            <p className="mx-auto mt-1.5 max-w-xl text-sm leading-5 text-stone-600 md:mt-2 md:leading-6 md:text-base">
-              Every listing is reviewed before publishing, priced upfront, and open
-              for an inspection request in-app.
+            <p className="mt-2 max-w-xl text-base text-muted md:mt-3 md:text-lg">
+              Every listing is reviewed before it goes live. Real prices upfront,
+              and you can ask to visit from any listing.
             </p>
           </section>
         ) : null}
 
-        <ListingSearchBar
-          activeFilterCount={activeFilterCount}
-          areas={deriveAreaSuggestions(result.items)}
+        <ListingBrowse
+          {...browse}
+          headingLevel={isSignedIn ? "h1" : "h2"}
+          pathname="/"
         />
 
-        <PropertyTypeTiles />
-
-        <PlatformTrustLine />
-
-        <ListingFeed
-          fallbackListings={fallback?.items ?? []}
-          hasActiveFilters={activeFilterCount > 0}
-          initialCursor={result.nextCursor}
-          initialHasMore={result.hasMore}
-          initialItems={result.items}
-          query={query}
-        />
-
-        {/*
-          Two panels below, not three. "Agents are reviewed before they can
-          list" moved up into PlatformTrustLine, which now renders for everyone
-          — repeating it here would state the same claim twice on one screen.
-        */}
         {!isSignedIn ? (
-          <section className="mt-4 grid gap-4 border-t border-stone-900/10 pt-8 md:grid-cols-2">
-            <div>
-              <h2 className="text-base font-semibold">Price upfront, always</h2>
-              <p className="mt-2 text-sm leading-6 text-stone-600">
-                Rent is shown on every card and detail page. No asking for price,
-                no post-viewing surprises.
-              </p>
-            </div>
-            <div>
-              <h2 className="text-base font-semibold">Request an inspection in-app</h2>
-              <p className="mt-2 text-sm leading-6 text-stone-600">
-                Send an inspection request from any listing. The agent accepts or
-                declines in-app, and a chat opens for that listing.
-              </p>
-            </div>
+          <section className="mt-14 border-t border-line pt-10 md:mt-20 md:pt-14">
+            <h2 className="text-2xl font-bold tracking-tight md:text-3xl">
+              How Ruvo works
+            </h2>
+            <ol className="mt-6 grid gap-7 md:grid-cols-3 md:gap-10">
+              {STEPS.map((step, index) => (
+                <li className="flex gap-4 md:flex-col" key={step.title}>
+                  <span
+                    aria-hidden="true"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-verified-surface text-base font-bold text-verified-strong"
+                  >
+                    {index + 1}
+                  </span>
+                  <div>
+                    <h3 className="text-lg font-semibold">{step.title}</h3>
+                    <p className="mt-1 text-base leading-7 text-muted">
+                      {step.body}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </section>
         ) : null}
       </div>

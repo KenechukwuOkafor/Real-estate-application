@@ -6,10 +6,10 @@ import { AccountMenu } from "@/components/account-menu";
 
 export function AppShellHeader() {
   return (
-    <header className="border-b border-stone-900/10 bg-white/75 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
+    <header className="border-b border-line bg-paper">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-6">
         <Link
-          className="text-lg font-semibold tracking-tight text-stone-900"
+          className="text-2xl font-bold tracking-tight text-action"
           href="/"
         >
           Ruvo
@@ -17,7 +17,7 @@ export function AppShellHeader() {
 
         <div className="flex items-center gap-2">
           <Link
-            className="rounded-full px-3 py-2 text-sm text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900"
+            className="hidden h-11 items-center rounded-control px-3 text-sm font-medium text-body transition-colors hover:bg-sunken-strong sm:flex"
             href="/listings"
           >
             Browse
