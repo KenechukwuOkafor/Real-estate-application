@@ -24,6 +24,8 @@ export const DEV_AUTH_USERS = [
     description: "Seeker: browse listings, save homes, request inspections.",
     email: "ruvo_student+clerk_test@example.com",
     fullName: "Ruvo Student",
+    home: "/dashboard",
+    key: "student",
     label: "Student",
     roles: ["student"] as const,
   },
@@ -32,6 +34,8 @@ export const DEV_AUTH_USERS = [
     description: "Verified agent with 3 submission slots and the seeded listings.",
     email: "ruvo_agent_verified+clerk_test@example.com",
     fullName: "Prime Homes Nsukka",
+    home: "/agent",
+    key: "agent",
     label: "Agent (verified)",
     roles: ["agent"] as const,
   },
@@ -40,6 +44,8 @@ export const DEV_AUTH_USERS = [
     description: "Brand-new agent: unverified, no submission slots.",
     email: "ruvo_agent_new+clerk_test@example.com",
     fullName: "Campus Keys Property",
+    home: "/agent",
+    key: "new-agent",
     label: "Agent (unverified)",
     roles: ["agent"] as const,
   },
@@ -48,6 +54,8 @@ export const DEV_AUTH_USERS = [
     description: "Admin: moderation and verification review queues.",
     email: "ruvo_admin+clerk_test@example.com",
     fullName: "Ruvo Admin",
+    home: "/admin/listings",
+    key: "admin",
     label: "Admin",
     roles: ["admin"] as const,
   },
@@ -74,4 +82,9 @@ export function getDevAuthUserByClerkUserId(clerkUserId: string | null | undefin
   }
 
   return DEV_AUTH_USERS.find((user) => user.clerkUserId === clerkUserId) ?? null;
+}
+
+/** By the short name used in `/dev-login?as=…`. */
+export function findDevPersona(key: string | null) {
+  return DEV_AUTH_USERS.find((user) => user.key === key) ?? null;
 }
