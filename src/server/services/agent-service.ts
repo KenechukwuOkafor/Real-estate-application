@@ -970,6 +970,16 @@ export async function registerCurrentAgentListingImages(
     client,
     input.listingId,
   );
+  /**
+   * After the photos already there, never from zero.
+   *
+   * Every upload numbers its own photos from 0, and live positions are unique
+   * per listing (0021), so a second upload to the same listing collided with
+   * the first and failed. The caller says the order of what it is adding; only
+   * the server knows what it is being added to.
+   */
+  const firstFreePosition =
+    Math.max(-1, ...existingImages.map((image) => image.position)) + 1;
   const resolvedImages = input.images.map((image) => {
     const uploaded = uploadedObjects.get(image.storagePath);
 
@@ -985,7 +995,7 @@ export async function registerCurrentAgentListingImages(
       // Path, URL, content type and size all come from storage, never from the
       // request body.
       mimeType: uploaded.mimeType,
-      position: image.position,
+      position: firstFreePosition + image.position,
       sizeBytes: uploaded.sizeBytes,
       storagePath: uploaded.storagePath,
     };
