@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Public_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 
 import { AppShellHeader } from "@/components/app-shell-header";
@@ -13,7 +13,7 @@ import "./globals.css";
  * "latin-ext" is listed because that is the file ₦ lives in. Leaving it out
  * would not save the download, only delay it until after the prices draw.
  */
-const publicSans = Public_Sans({
+const inter = Inter({
   subsets: ["latin", "latin-ext"],
   variable: "--font-sans",
   display: "swap",
@@ -29,10 +29,26 @@ const publicSans = Public_Sans({
  * no scheduled-time column at all; and an agent is reviewed rather than
  * identity-verified.
  */
+const SITE_TITLE = `Ruvo — Reviewed rentals in ${CURRENT_MARKET}`;
+const SITE_DESCRIPTION = `Browse rentals in ${CURRENT_MARKET}. Every listing is reviewed before publishing, priced upfront, and open for an inspection request in-app.`;
+
+/**
+ * openGraph repeats the title and description because a forwarded link is
+ * mostly read as a preview card in WhatsApp, which reads these tags and
+ * shows a bare URL without them. The card image is opengraph-image.tsx.
+ */
 export const metadata: Metadata = {
-  title: `Ruvo — Reviewed rentals in ${CURRENT_MARKET}`,
-  description:
-    `Browse rentals in ${CURRENT_MARKET}. Every listing is reviewed before publishing, priced upfront, and open for an inspection request in-app.`,
+  metadataBase: process.env.NEXT_PUBLIC_APP_URL
+    ? new URL(process.env.NEXT_PUBLIC_APP_URL)
+    : undefined,
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    description: SITE_DESCRIPTION,
+    siteName: "Ruvo",
+    title: SITE_TITLE,
+    type: "website",
+  },
 };
 
 export default function RootLayout({
@@ -41,7 +57,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`h-full antialiased ${publicSans.variable}`}>
+    <html lang="en" className={`h-full antialiased ${inter.variable}`}>
       <body className="min-h-full flex flex-col">
         <ClerkProvider>
           <AppShellHeader />
