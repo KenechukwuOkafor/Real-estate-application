@@ -81,7 +81,7 @@ panel is visible and grants nothing.
 If you previously set only `NEXT_PUBLIC_ENABLE_DEV_AUTH`, add
 `ENABLE_DEV_AUTH=true` or dev login will stop working.
 
-The dev login panel is available at `/dev-login`. Seeded test users:
+Local sign-in as a seeded test user is `/dev-login?as=agent` (or `student`, `new-agent`, `admin`). Seeded test users:
 
 | Role | Email |
 |------|-------|

@@ -1,10 +1,10 @@
 import "server-only";
 
 import {
+  comparableDelta,
   DEFAULT_RANGE,
   dashboardState,
   hasExhaustedSlots,
-  deltaPercent,
   medianReplyMinutes,
   perListingRows,
   type RangeDays,
@@ -35,6 +35,7 @@ import {
 } from "@/server/repositories/agents-repository";
 import { listAgentInspectionRequests } from "@/server/repositories/inspection-repository";
 import { getCurrentAgentContext } from "@/server/services/agent-service";
+import { signListingCovers } from "@/server/services/listing-media-service";
 
 export type ActionItem = {
   detail: string;
@@ -89,6 +90,8 @@ export async function getAgentDashboard(range: RangeDays = DEFAULT_RANGE) {
       getAgentListingViewCounts(client, sinceDay, untilDay),
       getAgentListingViewCounts(client, previousSinceDay, previousUntilDay),
     ]);
+
+  const covers = await signListingCovers(client, listings);
 
   const now = new Date();
   const windowStart = lagosDayStart(sinceDay);
@@ -150,30 +153,37 @@ export async function getAgentDashboard(range: RangeDays = DEFAULT_RANGE) {
     },
     kpis: {
       medianReply: {
-        deltaPercent:
-          currentMedian !== null && previousMedian !== null
-            ? deltaPercent(currentMedian, previousMedian)
-            : null,
+        deltaPercent: comparableDelta(
+          currentMedian,
+          previousMedian,
+          previous.length,
+        ),
         value: currentMedian,
       },
       newRequests: {
-        deltaPercent: deltaPercent(current.length, previous.length),
+        deltaPercent: comparableDelta(
+          current.length,
+          previous.length,
+          previous.length,
+        ),
         value: current.length,
       },
       responseRate: {
         answerable: currentRate.answerable,
         answered: currentRate.answered,
-        deltaPercent:
-          currentRate.rate !== null && previousRate.rate !== null
-            ? deltaPercent(
-                Math.round(currentRate.rate * 100),
-                Math.round(previousRate.rate * 100),
-              )
-            : null,
+        deltaPercent: comparableDelta(
+          percentOf(currentRate.rate),
+          percentOf(previousRate.rate),
+          previousRate.answerable,
+        ),
         value: currentRate.rate,
       },
       views: {
-        deltaPercent: deltaPercent(sumViewers(views), sumViewers(previousViews)),
+        deltaPercent: comparableDelta(
+          sumViewers(views),
+          sumViewers(previousViews),
+          sumViewers(previousViews),
+        ),
         value: sumViewers(views),
       },
     },
@@ -185,10 +195,14 @@ export async function getAgentDashboard(range: RangeDays = DEFAULT_RANGE) {
       })),
       requests: current,
       views,
-    }),
+    }).map((row) => ({ ...row, coverUrl: covers.get(row.listingId) ?? null })),
     range,
     state: dashboardState(listings),
   };
+}
+
+function percentOf(rate: number | null) {
+  return rate === null ? null : Math.round(rate * 100);
 }
 
 /**

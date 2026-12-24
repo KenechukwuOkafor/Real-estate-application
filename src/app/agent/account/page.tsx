@@ -62,121 +62,120 @@ export default async function AgentAccountPage() {
   const isVerified = status === "verified";
 
   return (
-    <main className="px-5 py-8 text-ink md:px-8 md:py-10">
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+    <main className="px-page py-6 text-ink md:py-10">
+      <div className="flex w-full flex-col gap-5">
         <header>
-          <p className="text-sm font-medium uppercase tracking-[0.24em] text-subtle">
-            Account
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">
+          <h1 className="text-2xl font-bold tracking-tight md:text-4xl">
             You and your details.
           </h1>
         </header>
 
-        {/*
-          SUSPENDED: the whole explanation, in place of the verification card.
-          "Suspended" and a link used to be all an agent got, and the reason —
-          the one thing that would tell them what happened — sat unread.
-        */}
-        {status === "suspended" ? (
-          <SuspensionNoticePanel agent={supportAgent} reason={context.suspensionReason} />
-        ) : (
-        <section className="rounded-card border border-line bg-card p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-semibold">Verification</h2>
-              <p className="mt-1.5 text-sm leading-6 text-body">
-                {verification.detail}
-              </p>
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          {/*
+            SUSPENDED: the whole explanation, in place of the verification card.
+            "Suspended" and a link used to be all an agent got, and the reason —
+            the one thing that would tell them what happened — sat unread.
+          */}
+          {status === "suspended" ? (
+            <SuspensionNoticePanel agent={supportAgent} reason={context.suspensionReason} />
+          ) : (
+          <section className="rounded-card border border-line bg-card p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold">Verification</h2>
+                <p className="mt-1.5 text-sm leading-6 text-body">
+                  {verification.detail}
+                </p>
+              </div>
+              <span
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+                  isVerified
+                    ? "bg-verified-surface text-verified-ink"
+                    : status === "rejected"
+                      ? "bg-fix-surface text-fix-strong"
+                      : "bg-attention-surface text-attention-ink"
+                }`}
+              >
+                {verification.label}
+              </span>
             </div>
-            <span
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                isVerified
-                  ? "bg-verified-surface text-verified-ink"
-                  : status === "rejected"
-                    ? "bg-fix-surface text-fix-strong"
-                    : "bg-attention-surface text-attention-ink"
-              }`}
+            <Link
+              className="mt-3 inline-block text-sm font-medium underline underline-offset-4"
+              href="/agent/verification"
             >
-              {verification.label}
-            </span>
-          </div>
-          <Link
-            className="mt-3 inline-block text-sm font-medium underline underline-offset-4"
-            href="/agent/verification"
-          >
-            {isVerified ? "View your verification" : "Go to verification"}
-          </Link>
-        </section>
-        )}
+              {isVerified ? "View your verification" : "Go to verification"}
+            </Link>
+          </section>
+          )}
 
-        {/*
-          THE LINK GOES TO THE PAGE, NOT THE FORM.
+          {/*
+            THE LINK GOES TO THE PAGE, NOT THE FORM.
 
-          This card used to send an agent to /agent/profile — an editor — and
-          described it as "the name, photo and contact details seekers see on
-          every one of your listings". Every part of that was wrong: there was
-          no photo, there were no contact details, and what a seeker actually
-          saw was a display name and a tick in two tiles of a listing page.
+            This card used to send an agent to /agent/profile — an editor — and
+            described it as "the name, photo and contact details seekers see on
+            every one of your listings". Every part of that was wrong: there was
+            no photo, there were no contact details, and what a seeker actually
+            saw was a display name and a tick in two tiles of a listing page.
 
-          An agent could not see their own public presence at all, which is the
-          gap this slice exists to close. So the primary action is now VIEW,
-          and editing is the secondary link from there — the page is the thing
-          they are being asked to share, and they will not share what they have
-          not seen.
-        */}
-        <section className="rounded-card border border-line bg-card p-6">
-          <h2 className="text-lg font-semibold">Public profile</h2>
-          <p className="mt-1.5 text-sm leading-6 text-body">
-            {status === "suspended"
-              ? "Hidden from seekers while your account is suspended. You can still see it yourself."
-              : handle
-                ? "One link with your photo, your verified mark and everything you have available. Made to paste into WhatsApp."
-                : "Create your profile to get a link you can share."}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-4">
-            {handle ? (
+            An agent could not see their own public presence at all, which is the
+            gap this slice exists to close. So the primary action is now VIEW,
+            and editing is the secondary link from there — the page is the thing
+            they are being asked to share, and they will not share what they have
+            not seen.
+          */}
+          <section className="rounded-card border border-line bg-card p-6">
+            <h2 className="text-lg font-semibold">Public profile</h2>
+            <p className="mt-1.5 text-sm leading-6 text-body">
+              {status === "suspended"
+                ? "Hidden from seekers while your account is suspended. You can still see it yourself."
+                : handle
+                  ? "One link with your photo, your verified mark and everything you have available. Made to paste into WhatsApp."
+                  : "Create your profile to get a link you can share."}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-4">
+              {handle ? (
+                <Link
+                  className="text-sm font-medium underline underline-offset-4"
+                  href={`/a/${handle}`}
+                >
+                  See your public page
+                </Link>
+              ) : null}
               <Link
                 className="text-sm font-medium underline underline-offset-4"
-                href={`/a/${handle}`}
+                href="/agent/profile"
               >
-                See your public page
+                {handle ? "Edit photo, name and bio" : "Create your profile"}
               </Link>
-            ) : null}
-            <Link
-              className="text-sm font-medium underline underline-offset-4"
-              href="/agent/profile"
-            >
-              {handle ? "Edit photo, name and bio" : "Create your profile"}
-            </Link>
-          </div>
-        </section>
+            </div>
+          </section>
 
-        {/*
-          THE ROUTE TO A HUMAN. Verification and reviews are done by people,
-          so a question has somewhere to go. The message arrives already saying
-          who is writing; the agent only has to add the question.
-        */}
-        <section className="rounded-card border border-line bg-card p-6">
-          <h2 className="text-lg font-semibold">Talk to a person</h2>
-          <p className="mt-1.5 text-sm leading-6 text-body">
-            Verification and listing reviews are done by people. If something is
-            unclear, ask one of them.
-          </p>
-          <SupportWhatsAppLink
-            agent={supportAgent}
-            className="mt-3 inline-block text-sm font-medium underline underline-offset-4"
-            topic="general"
-          />
-        </section>
+          {/*
+            THE ROUTE TO A HUMAN. Verification and reviews are done by people,
+            so a question has somewhere to go. The message arrives already saying
+            who is writing; the agent only has to add the question.
+          */}
+          <section className="rounded-card border border-line bg-card p-6">
+            <h2 className="text-lg font-semibold">Talk to a person</h2>
+            <p className="mt-1.5 text-sm leading-6 text-body">
+              Verification and listing reviews are done by people. If something is
+              unclear, ask one of them.
+            </p>
+            <SupportWhatsAppLink
+              agent={supportAgent}
+              className="mt-3 inline-block text-sm font-medium underline underline-offset-4"
+              topic="general"
+            />
+          </section>
 
-        <section className="rounded-card border border-line bg-card p-6">
-          <h2 className="text-lg font-semibold">Session</h2>
-          <p className="mt-1.5 mb-4 text-sm leading-6 text-body">
-            Signing out ends this session on this device only.
-          </p>
-          <PortalSignOutButton />
-        </section>
+          <section className="rounded-card border border-line bg-card p-6">
+            <h2 className="text-lg font-semibold">Session</h2>
+            <p className="mt-1.5 mb-4 text-sm leading-6 text-body">
+              Signing out ends this session on this device only.
+            </p>
+            <PortalSignOutButton />
+          </section>
+        </div>
       </div>
     </main>
   );

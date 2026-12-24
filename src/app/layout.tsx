@@ -6,8 +6,15 @@ import { AppShellHeader } from "@/components/app-shell-header";
 import { CURRENT_MARKET } from "@/features/listings/market";
 import "./globals.css";
 
+/**
+ * Any replacement must contain ₦ (U+20A6). Many popular families do not, and
+ * the browser then borrows the sign from another font on every price.
+ *
+ * "latin-ext" is listed because that is the file ₦ lives in. Leaving it out
+ * would not save the download, only delay it until after the prices draw.
+ */
 const inter = Inter({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   variable: "--font-sans",
   display: "swap",
 });
@@ -22,10 +29,26 @@ const inter = Inter({
  * no scheduled-time column at all; and an agent is reviewed rather than
  * identity-verified.
  */
+const SITE_TITLE = `Ruvo — Reviewed rentals in ${CURRENT_MARKET}`;
+const SITE_DESCRIPTION = `Browse rentals in ${CURRENT_MARKET}. Every listing is reviewed before publishing, priced upfront, and open for an inspection request in-app.`;
+
+/**
+ * openGraph repeats the title and description because a forwarded link is
+ * mostly read as a preview card in WhatsApp, which reads these tags and
+ * shows a bare URL without them. The card image is opengraph-image.tsx.
+ */
 export const metadata: Metadata = {
-  title: `Ruvo — Reviewed rentals in ${CURRENT_MARKET}`,
-  description:
-    `Browse rentals in ${CURRENT_MARKET}. Every listing is reviewed before publishing, priced upfront, and open for an inspection request in-app.`,
+  metadataBase: process.env.NEXT_PUBLIC_APP_URL
+    ? new URL(process.env.NEXT_PUBLIC_APP_URL)
+    : undefined,
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    description: SITE_DESCRIPTION,
+    siteName: "Ruvo",
+    title: SITE_TITLE,
+    type: "website",
+  },
 };
 
 export default function RootLayout({

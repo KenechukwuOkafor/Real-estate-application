@@ -64,7 +64,7 @@ export function RemoveListingButton({
   if (!confirming) {
     return (
       <button
-        className="rounded-full border border-line-strong bg-paper px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-sunken"
+        className="rounded-control border border-line-strong bg-paper h-11 px-4 text-base font-medium text-ink transition-colors hover:bg-sunken"
         onClick={() => setConfirming(true)}
         type="button"
       >
@@ -108,7 +108,7 @@ export function RemoveListingButton({
 
       <div className="mt-4 flex flex-wrap gap-2">
         <button
-          className="rounded-full bg-action px-4 py-2 text-sm font-medium text-on-action disabled:opacity-60"
+          className="rounded-control bg-action h-11 px-4 text-base font-medium text-on-action disabled:opacity-60"
           disabled={isRemoving}
           onClick={onConfirm}
           type="button"
@@ -116,7 +116,7 @@ export function RemoveListingButton({
           {isRemoving ? "Removing..." : "Yes, remove it"}
         </button>
         <button
-          className="rounded-full border border-line-strong bg-paper px-4 py-2 text-sm font-medium text-body disabled:opacity-60"
+          className="rounded-control border border-line-strong bg-paper h-11 px-4 text-base font-medium text-body disabled:opacity-60"
           disabled={isRemoving}
           onClick={() => {
             setConfirming(false);

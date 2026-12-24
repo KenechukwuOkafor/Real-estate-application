@@ -50,7 +50,7 @@ export function ListingGallery({ images, title }: ListingGalleryProps) {
     <div className="relative -mx-4 md:mx-0">
       <ul
         aria-label={`Photos of ${title}`}
-        className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] md:grid md:h-[clamp(20rem,38vw,30rem)] md:grid-cols-4 md:grid-rows-2 md:gap-2 md:overflow-hidden md:rounded-card"
+        className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] md:grid md:h-[clamp(20rem,36vw,38rem)] md:grid-cols-4 md:grid-rows-2 md:gap-2 md:overflow-hidden md:rounded-card"
         onScroll={(event) => {
           const strip = event.currentTarget;
           setIndex(Math.round(strip.scrollLeft / strip.clientWidth));

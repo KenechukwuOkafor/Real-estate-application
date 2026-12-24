@@ -33,18 +33,18 @@ export const SEEKER_STATUS_LABEL: Readonly<Record<InspectionStatus, string>> = {
 
 export const SEEKER_STATUS_CLASSES: Readonly<Record<InspectionStatus, string>> =
   {
-    accepted: "bg-emerald-50 text-emerald-900",
-    cancelled: "bg-stone-100 text-stone-600",
-    completed: "bg-stone-100 text-stone-700",
-    declined: "bg-stone-100 text-stone-700",
+    accepted: "bg-verified-surface text-verified-strong",
+    cancelled: "bg-sunken-strong text-muted",
+    completed: "bg-sunken-strong text-body",
+    declined: "bg-sunken-strong text-body",
     // Deliberately not red. An agent's silence is not the seeker's error, and
     // an alarm colour on a row the seeker did nothing wrong in would read as
     // one.
-    expired: "bg-stone-100 text-stone-600",
+    expired: "bg-sunken-strong text-muted",
     // Neutral for the same reason as expired: the seeker did nothing wrong
     // here either, and may not even know anything is amiss.
-    lapsed: "bg-stone-100 text-stone-600",
-    requested: "bg-amber-50 text-amber-900",
+    lapsed: "bg-sunken-strong text-muted",
+    requested: "bg-attention-surface text-attention-ink",
   };
 
 /**

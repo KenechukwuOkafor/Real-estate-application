@@ -6,11 +6,11 @@ import { SupportWhatsAppLink } from "@/components/support-whatsapp-link";
 import { moderationHold } from "@/features/agents/moderation-hold";
 
 import type { AgentListingCard as CardModel } from "@/features/agents/listing-cards";
-import { needsAttention } from "@/features/agents/listing-cards";
 import {
   MarkAvailableButton,
   MarkTakenButton,
 } from "@/features/agents/components/listing-availability-buttons";
+import { ListingThumbnail } from "@/features/agents/components/listing-thumbnail";
 import { ListingImagesForm } from "@/features/agents/components/listing-images-form";
 import { RemoveListingButton } from "@/features/agents/components/remove-listing-button";
 import { SubmitListingReviewButton } from "@/features/agents/components/submit-listing-review-button";
@@ -25,7 +25,7 @@ import {
   formatListingStatus,
   formatPriceNaira,
 } from "@/features/listings/format";
-import { formatRentalDuration } from "@/features/listings/rental-duration";
+import { formatPriceTerm } from "@/features/listings/rental-duration";
 
 import type { SubmitReadinessInput } from "@/features/agents/submit-readiness";
 
@@ -81,8 +81,17 @@ function daysSince(iso: string) {
   return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000));
 }
 
-const ACTION_CLASS =
-  "rounded-full border border-line-strong bg-paper px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-sunken";
+const ROW_ACTION =
+  "flex h-11 items-center justify-center rounded-control border border-line-strong bg-paper px-4 text-base font-medium text-ink hover:bg-sunken";
+
+const PRIMARY_ACTION =
+  "flex h-11 items-center justify-center rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover";
+
+const STATUS_TONE: Record<string, string> = {
+  approved: "bg-verified-surface text-verified-strong",
+  pending_review: "bg-action-surface text-action-hover",
+  rejected: "bg-fix-surface text-fix-strong",
+};
 
 export function AgentListingCard({
   card,
@@ -94,7 +103,6 @@ export function AgentListingCard({
   focused: boolean;
 }) {
   const read = reading(card);
-  const attention = needsAttention(card);
   const hold = moderationHold({
     dispute_reason: card.disputeReason,
     flag_reason: card.flagReason,
@@ -121,82 +129,73 @@ export function AgentListingCard({
   // is deliberately offered. A draft has no public page at all.
   const previewable = isListingRevisable(card.status);
 
+  const outstanding = readiness?.filter((item) => !item.met).length ?? 0;
+  const editHref = `/agent/listings/${card.id}/edit`;
+
   return (
     <article
-      className={`rounded-card border bg-card p-6 shadow-lifted ${
-        focused
-          ? "border-ink/40 ring-2 ring-line-strong"
-          : attention
-            ? "border-attention-line-strong/70"
-            : "border-line"
-      }`}
+      className={`scroll-mt-4 p-4 md:p-5 lg:flex lg:items-start lg:gap-8 ${focused ? "bg-action-surface" : ""}`}
       id={card.id}
     >
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0 max-w-2xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-subtle">
-              {formatListingStatus(card.status)}
-            </p>
-            {card.tooNew ? (
-              <span className="rounded-full bg-sunken-strong px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
-                New
-              </span>
-            ) : null}
-          </div>
+      <div className="min-w-0 lg:flex-1">
+        <div className="flex gap-4">
+          <ListingThumbnail
+            className="h-24 w-24 md:h-28 md:w-36"
+            url={card.coverUrl}
+          />
 
-          <h2 className="mt-2 text-2xl font-semibold">{card.title}</h2>
-
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-            <span>
-              {card.area}, {card.city}
-            </span>
-            <span className="font-medium text-ink">
-              {formatPriceNaira(card.priceNaira)}{" "}
-              {formatRentalDuration(
-                card.rentalDuration as "yearly" | "monthly" | "sublet",
-                card.subletMonths,
-              )}
-            </span>
-            <span>
-              {card.imageCount} image{card.imageCount === 1 ? "" : "s"}
-            </span>
-          </div>
-
-          {/*
-            The numbers, and the sentence that says what they mean together.
-            Shown only where they can exist: a draft has never been seen by
-            anyone, and a row of zeros on it reads as failure rather than as
-            absence — the same reason the dashboard has a first-run state.
-          */}
-          {card.status === "approved" || card.status === "rented" ? (
-            <div className="mt-4 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
-              <span>
-                <strong className="text-base font-semibold text-ink">
-                  {card.viewers}
-                </strong>{" "}
-                <span className="text-muted">
-                  viewer{card.viewers === 1 ? "" : "s"}
-                </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-sm font-medium ${
+                  STATUS_TONE[card.status] ?? "bg-sunken-strong text-body"
+                }`}
+              >
+                {formatListingStatus(card.status)}
               </span>
-              <span>
-                <strong className="text-base font-semibold text-ink">
-                  {card.requests}
-                </strong>{" "}
-                <span className="text-muted">
-                  request{card.requests === 1 ? "" : "s"}
-                </span>
-              </span>
-              {read ? (
-                <span className={`font-medium ${read.tone}`}>{read.text}</span>
+              {card.tooNew ? (
+                <span className="text-sm text-subtle">New</span>
               ) : null}
             </div>
-          ) : null}
 
+            <h2 className="mt-1.5 text-base font-semibold leading-snug md:text-lg">
+              {card.title}
+            </h2>
+            <p className="text-base text-muted">
+              <span className="font-semibold text-ink">
+                {formatPriceNaira(card.priceNaira)}
+              </span>{" "}
+              {formatPriceTerm(
+                card.rentalDuration as "yearly" | "monthly" | "sublet",
+                card.subletMonths,
+              )}{" "}
+              · {card.area}
+            </p>
+
+            {/*
+              Shown only where numbers can exist. A row of zeros on a draft reads
+              as failure rather than as absence.
+            */}
+            {card.status === "approved" || card.status === "rented" ? (
+              <p className="mt-1 text-sm text-muted">
+                {card.viewers} viewer{card.viewers === 1 ? "" : "s"} ·{" "}
+                {card.requests} request{card.requests === 1 ? "" : "s"}
+                {read ? (
+                  <>
+                    {" "}
+                    · <span className={`font-medium ${read.tone}`}>{read.text}</span>
+                  </>
+                ) : null}
+              </p>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="mt-3 flex max-w-3xl flex-col gap-2 empty:hidden">
           {/* ---------------------------------------------------- signals */}
 
           {card.status === "rejected" && card.rejectionReason ? (
-            <p className="mt-3 rounded-tile bg-fix-surface px-4 py-3 text-sm leading-6 text-fix-ink">
+            <p className="rounded-tile bg-fix-surface px-3.5 py-2.5 text-base leading-6 text-fix-ink">
               Rejected: {card.rejectionReason}
             </p>
           ) : null}
@@ -207,7 +206,7 @@ export function AgentListingCard({
             rose — a flag is a question, not something they must fix.
           */}
           {hold ? (
-            <div className="mt-3 rounded-tile border border-line-bold bg-sunken px-4 py-3 text-sm leading-6 text-ink-soft">
+            <div className="rounded-tile border border-line-bold bg-sunken px-3.5 py-2.5 text-base leading-6 text-ink-soft">
               <p className="font-medium text-ink">{hold.heading}</p>
               <p className="mt-1">
                 <span className="text-muted">{hold.reasonLabel}:</span> {hold.reason}
@@ -229,7 +228,7 @@ export function AgentListingCard({
             looking at the listing itself saw nothing wrong with it.
           */}
           {card.revision?.status === "rejected" ? (
-            <p className="mt-3 rounded-tile bg-fix-surface px-4 py-3 text-sm leading-6 text-fix-ink">
+            <p className="rounded-tile bg-fix-surface px-3.5 py-2.5 text-base leading-6 text-fix-ink">
               Your change to this listing was refused
               {card.revision.reason ? `: ${card.revision.reason}` : "."} The
               listing is still live with the details a moderator approved.
@@ -237,7 +236,7 @@ export function AgentListingCard({
           ) : null}
 
           {card.revision?.status === "pending_review" ? (
-            <p className="mt-3 rounded-tile bg-sunken-strong px-4 py-3 text-sm leading-6 text-body">
+            <p className="rounded-tile bg-sunken-strong px-3.5 py-2.5 text-base leading-6 text-body">
               A change to this listing is with a moderator. It stays live with
               its current details until they decide.
             </p>
@@ -249,7 +248,7 @@ export function AgentListingCard({
             cannot claim the sublet is over, and nothing auto-hides on it.
           */}
           {card.subletTermPassed ? (
-            <p className="mt-3 rounded-tile bg-attention-surface px-4 py-3 text-sm leading-6 text-attention-ink">
+            <p className="rounded-tile bg-attention-surface px-3.5 py-2.5 text-base leading-6 text-attention-ink">
               {`This sublet has been live longer than the ${card.subletMonths}-month term it advertises.`}{" "}
               It is still in search. If it has gone, mark it as taken; if the
               dates have moved, change the details.
@@ -257,7 +256,7 @@ export function AgentListingCard({
           ) : null}
 
           {card.status === "rented" ? (
-            <p className="mt-3 rounded-tile bg-sunken-strong px-4 py-3 text-sm leading-6 text-body">
+            <p className="rounded-tile bg-sunken-strong px-3.5 py-2.5 text-base leading-6 text-body">
               Off the market{card.rentedAt ? ` for ${daysSince(card.rentedAt)} days` : ""}.
               It is not in search and is not taking new requests, but you still
               have it and it is still using no submission slot.
@@ -265,59 +264,105 @@ export function AgentListingCard({
           ) : null}
 
           {card.status === "archived" ? (
-            <p className="mt-3 rounded-tile bg-sunken-strong px-4 py-3 text-sm leading-6 text-body">
+            <p className="rounded-tile bg-sunken-strong px-3.5 py-2.5 text-base leading-6 text-body">
               Removed. This listing is no longer visible to seekers and cannot be
               restored — list the property again to bring it back.
             </p>
           ) : null}
         </div>
+      </div>
 
-        {/* ------------------------------------------------------ actions */}
+      {/* ------------------------------------------------------ actions
 
-        <div className="flex min-w-[280px] flex-col gap-3">
-          <div className="flex flex-wrap gap-2">
-            {isListingRevisable(card.status) ? (
-              <Link className={ACTION_CLASS} href={`/agent/listings/${card.id}/edit`}>
-                Change details
-              </Link>
+        One button a row, for the likeliest next step. The rest sit behind
+        "More", which is a <details> so they work before the page hydrates.
+      */}
+      <div className="mt-3 flex flex-wrap items-start gap-2 empty:hidden lg:mt-0 lg:w-96 lg:shrink-0 lg:justify-end">
+        {isListingEditable(card.status) ? (
+          <Link
+            className={outstanding > 0 ? PRIMARY_ACTION : ROW_ACTION}
+            href={editHref}
+          >
+            {card.status === "rejected" ? "Fix and edit" : "Edit"}
+          </Link>
+        ) : null}
+
+        {isListingRevisable(card.status) ? (
+          <Link className={ROW_ACTION} href={editHref}>
+            Change details
+          </Link>
+        ) : null}
+
+        {card.status === "rented" ? (
+          <MarkAvailableButton listingId={card.id} />
+        ) : null}
+
+        {readiness && outstanding === 0 ? (
+          <SubmitListingReviewButton listingId={card.id} />
+        ) : null}
+
+        {readiness ? (
+          <Disclosure
+            label={
+              outstanding > 0
+                ? `${outstanding} ${outstanding === 1 ? "thing" : "things"} left before review`
+                : "Photos and checklist"
+            }
+          >
+            <SubmitReadinessChecklist items={readiness} />
+            <ListingImagesForm listingId={card.id} />
+          </Disclosure>
+        ) : null}
+
+        {previewable ? (
+          <Disclosure label="More">
+            <Link
+              className={ROW_ACTION}
+              href={buildListingHref(card.slug, card.publicUuid)}
+              rel="noreferrer"
+              target="_blank"
+            >
+              Preview as seeker
+            </Link>
+            {card.status === "approved" ? (
+              <>
+                <MarkTakenButton listingId={card.id} listingTitle={card.title} />
+                <RemoveListingButton
+                  listingId={card.id}
+                  listingTitle={card.title}
+                />
+              </>
             ) : null}
-
-            {isListingEditable(card.status) ? (
-              <Link className={ACTION_CLASS} href={`/agent/listings/${card.id}/edit`}>
-                {card.status === "rejected" ? "Fix and edit" : "Edit"}
-              </Link>
-            ) : null}
-
-            {previewable ? (
-              <Link
-                className={ACTION_CLASS}
-                href={buildListingHref(card.slug, card.publicUuid)}
-                rel="noreferrer"
-                target="_blank"
-              >
-                Preview as seeker
-              </Link>
-            ) : null}
-          </div>
-
-          {card.status === "approved" ? (
-            <>
-              <MarkTakenButton listingId={card.id} listingTitle={card.title} />
-              <RemoveListingButton listingId={card.id} listingTitle={card.title} />
-            </>
-          ) : null}
-
-          {card.status === "rented" ? <MarkAvailableButton listingId={card.id} /> : null}
-
-          {readiness ? (
-            <>
-              <ListingImagesForm listingId={card.id} />
-              <SubmitReadinessChecklist items={readiness} />
-              <SubmitListingReviewButton listingId={card.id} />
-            </>
-          ) : null}
-        </div>
+          </Disclosure>
+        ) : null}
       </div>
     </article>
+  );
+}
+
+function Disclosure({
+  children,
+  label,
+}: {
+  children: React.ReactNode;
+  label: string;
+}) {
+  return (
+    <details className="group open:basis-full">
+      <summary className="flex h-11 w-fit cursor-pointer list-none items-center gap-1.5 rounded-control px-3 text-base font-medium text-body hover:bg-sunken-strong [&::-webkit-details-marker]:hidden">
+        {label}
+        <svg
+          aria-hidden="true"
+          className="h-4 w-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          viewBox="0 0 24 24"
+        >
+          <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </summary>
+      <div className="mt-2 flex max-w-md flex-col gap-2">{children}</div>
+    </details>
   );
 }

@@ -54,19 +54,17 @@ export default async function ChatThreadPage({ params }: ChatThreadPageProps) {
       : null;
   const counterpartyLabel = user.roles.includes("agent")
     ? result.counterpartyName ?? "the seeker"
-    : "agent";
+    : "the agent";
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,_#f7f4ec_0%,_#efe7da_100%)] px-6 py-10 text-stone-900">
-      <div className="mx-auto flex max-w-5xl flex-col gap-6">
-        <div className="flex flex-wrap items-center gap-3">
-          <Link className="text-sm font-medium text-stone-600" href="/chats">
-            Back to chats
-          </Link>
-          <Link className="text-sm font-medium text-stone-600" href="/dashboard">
-            Dashboard
-          </Link>
-        </div>
+    <main className="min-h-screen bg-ground px-page py-6 md:py-10 text-ink">
+      <div className="flex w-full flex-col gap-2">
+        <Link
+          className="-ml-2 flex h-11 items-center gap-1.5 self-start rounded-control px-2 text-base font-medium text-body hover:bg-sunken-strong"
+          href="/chats"
+        >
+          <span aria-hidden="true">←</span> All chats
+        </Link>
 
         <ChatThread
           chatId={result.chat.id}

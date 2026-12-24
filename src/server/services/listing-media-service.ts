@@ -353,6 +353,47 @@ export async function signListingImagePaths(client: DbClient, paths: string[]) {
   });
 }
 
+/**
+ * One readable cover per listing, keyed by listing id, for an agent's own lists.
+ *
+ * The chosen cover, or the first photo when none is chosen. Signed in a single
+ * batch with the caller's client, so storage policy still decides access.
+ */
+export async function signListingCovers(
+  client: DbClient,
+  listings: Array<{
+    id: string;
+    listing_images?: Array<{
+      deleted_at: string | null;
+      is_cover: boolean;
+      position: number;
+      storage_path: string;
+    }> | null;
+  }>,
+): Promise<Map<string, string>> {
+  const pathByListing = new Map<string, string>();
+
+  for (const listing of listings) {
+    const [cover] = (listing.listing_images ?? [])
+      .filter((image) => !image.deleted_at)
+      .sort(
+        (a, b) =>
+          Number(b.is_cover) - Number(a.is_cover) || a.position - b.position,
+      );
+
+    if (cover) pathByListing.set(listing.id, cover.storage_path);
+  }
+
+  const signed = await signListingImagePaths(client, [...pathByListing.values()]);
+
+  return new Map(
+    [...pathByListing].flatMap(([id, path]) => {
+      const url = signed.get(path);
+      return url ? [[id, url] as const] : [];
+    }),
+  );
+}
+
 export async function signAgentAvatarPath(client: DbClient, path: string | null) {
   if (!path) {
     return null;

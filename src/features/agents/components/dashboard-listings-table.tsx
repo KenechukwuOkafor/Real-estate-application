@@ -1,22 +1,24 @@
 import Link from "next/link";
 
+import { ListingThumbnail } from "@/features/agents/components/listing-thumbnail";
 import type { PerListingRow } from "@/features/agents/dashboard/metrics";
+import { formatListingStatus } from "@/features/listings/format";
 
 /**
- * Views, requests and conversion per listing.
- *
- * The most actionable thing on the page, because it is the only place the
- * three situations separate:
+ * How each listing is doing, in words.
  *
  *   viewers, no requests  → price or photos. People are seeing it and passing.
  *   no viewers            → visibility. Nobody has been shown it at all.
  *   viewers and requests  → working.
  *
- * The "reads as" column says which, in words, rather than leaving an agent to
- * work it out from two numbers and a percentage. That inference is the whole
- * value of the table and it is not obvious.
+ * Only a live listing gets a verdict. "Not being seen" about a draft blames an
+ * agent for something that cannot happen yet, so those show their status.
  */
 function reading(row: PerListingRow) {
+  if (row.status !== "approved") {
+    return { text: formatListingStatus(row.status), tone: "text-subtle" };
+  }
+
   if (row.viewers === 0) {
     return { text: "Not being seen", tone: "text-muted" };
   }
@@ -28,65 +30,50 @@ function reading(row: PerListingRow) {
   return { text: "Converting", tone: "text-verified-strong" };
 }
 
-export function DashboardListingsTable({ rows }: { rows: PerListingRow[] }) {
-  if (rows.length === 0) {
-    return null;
-  }
-
+export function DashboardListingsTable({
+  rows,
+}: {
+  rows: Array<PerListingRow & { coverUrl: string | null }>;
+}) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[560px] border-collapse text-left text-sm">
-        <thead>
-          <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-subtle">
-            <th className="py-2 pr-4 font-semibold">Listing</th>
-            <th className="py-2 pr-4 font-semibold">Viewers</th>
-            <th className="py-2 pr-4 font-semibold">Requests</th>
-            <th className="py-2 pr-4 font-semibold">Conversion</th>
-            <th className="py-2 font-semibold">Reads as</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => {
-            const read = reading(row);
+    <ul className="divide-y divide-line">
+      {rows.map((row) => {
+        const read = reading(row);
 
-            return (
-              <tr className="border-b border-line-faint" key={row.listingId}>
-                <td className="py-3 pr-4">
-                  {/*
-                    /agent/listings?focus=<id>, not /agent/listings/<id>. The
-                    latter has never existed — every listing title in this table
-                    was a 404 — and it should not, because every action an agent
-                    takes on a listing already fits on its card. A page that
-                    would contain nothing the card does not is a route.
-                  */}
-                  <Link
-                    className="font-medium underline underline-offset-4"
-                    href={`/agent/listings?focus=${row.listingId}`}
-                  >
-                    {row.title}
-                  </Link>
-                  {row.status !== "approved" ? (
-                    <span className="ml-2 text-xs text-subtle">{row.status}</span>
-                  ) : null}
-                </td>
-                <td className="py-3 pr-4 tabular-nums">{row.viewers}</td>
-                <td className="py-3 pr-4 tabular-nums">{row.requests}</td>
-                <td className="py-3 pr-4 tabular-nums">
-                  {/*
-                    A dash, not 0%. No views and no requests is a different
-                    conclusion from views and no requests, and printing 0% for
-                    both merges exactly the two the table exists to separate.
-                  */}
-                  {row.conversion === null
-                    ? "—"
-                    : `${(row.conversion * 100).toFixed(1)}%`}
-                </td>
-                <td className={`py-3 text-sm ${read.tone}`}>{read.text}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+        return (
+          <li key={row.listingId}>
+            {/*
+              /agent/listings?focus=<id>, not /agent/listings/<id>, which has
+              never existed: every action on a listing already fits on its card.
+            */}
+            <Link
+              className="flex items-center gap-4 py-3 hover:bg-sunken"
+              href={`/agent/listings?focus=${row.listingId}`}
+            >
+              <ListingThumbnail className="h-14 w-14" url={row.coverUrl} />
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-2 text-base font-medium leading-snug">
+                  {row.title}
+                </span>
+                <span className={`block text-sm ${read.tone}`}>{read.text}</span>
+              </span>
+              {/* Zeros on a draft read as failure; it was never shown to anyone. */}
+              {row.status === "approved" || row.viewers + row.requests > 0 ? (
+                <span className="shrink-0 text-right text-sm tabular-nums text-muted">
+                  <span className="block">
+                    <strong className="font-semibold text-ink">{row.viewers}</strong>{" "}
+                    {row.viewers === 1 ? "viewer" : "viewers"}
+                  </span>
+                  <span className="block">
+                    <strong className="font-semibold text-ink">{row.requests}</strong>{" "}
+                    {row.requests === 1 ? "request" : "requests"}
+                  </span>
+                </span>
+              ) : null}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

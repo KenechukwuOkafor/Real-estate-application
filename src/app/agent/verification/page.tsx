@@ -25,7 +25,15 @@ const statusCopy: Record<VerificationStatus, string> = {
   suspended:
     "Verification cannot be sent again while your account is suspended.",
   verified:
-    "You are verified. You can submit listings for review from your listings workspace.",
+    "You can send listings for review from your listings page. Seekers see the verified mark on your page.",
+};
+
+const statusHeading: Record<VerificationStatus, string> = {
+  not_submitted: "Get verified.",
+  pending_review: "We are checking your documents.",
+  rejected: "Your documents need another look.",
+  suspended: "Your account is suspended.",
+  verified: "You are verified.",
 };
 
 export default async function AgentVerificationPage() {
@@ -40,15 +48,12 @@ export default async function AgentVerificationPage() {
   const canSubmit = SUBMITTABLE_STATUSES.has(status);
 
   return (
-    <main className="px-5 py-8 md:px-8 md:py-10 text-ink">
-      <div className="mx-auto max-w-4xl rounded-hero border border-line bg-card p-8 shadow-raised">
-        <p className="text-sm font-medium uppercase tracking-[0.24em] text-subtle">
-          Verification
-        </p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-          Submit verification for review.
+    <main className="px-page py-6 text-ink md:py-10">
+      <div className="w-full">
+        <h1 className="text-2xl font-bold tracking-tight md:text-4xl">
+          {statusHeading[status]}
         </h1>
-        <p className="mt-4 max-w-3xl text-lg leading-8 text-body">
+        <p className="mt-4 max-w-[65ch] text-base leading-7 text-body">
           {statusCopy[status]}
         </p>
 

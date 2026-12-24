@@ -13,7 +13,7 @@ export function PortalSignOutButton() {
   return (
     <SignOutButton redirectUrl="/">
       <button
-        className="w-full rounded-tile border border-line-strong px-5 py-3 text-left text-sm font-medium text-body transition-colors hover:bg-line-faint"
+        className="flex h-11 items-center rounded-control border border-line-strong px-4 text-base font-medium text-body transition-colors hover:bg-line-faint"
         type="button"
       >
         Sign out

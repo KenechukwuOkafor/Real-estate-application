@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  areaChoices,
   deriveAreaSuggestions,
   PRICE_BANDS,
 } from "@/features/listings/suggestions";
@@ -41,6 +42,15 @@ describe("deriveAreaSuggestions", () => {
 
   it("returns nothing when there are no listings, rather than inventing areas", () => {
     expect(deriveAreaSuggestions([])).toEqual([]);
+  });
+});
+
+describe("areaChoices", () => {
+  it("prefers the spelling already in use and offers it once", () => {
+    expect(areaChoices(["Hilltop"], ["Hill Top", "Odenigbo"])).toEqual([
+      "Hilltop",
+      "Odenigbo",
+    ]);
   });
 });
 

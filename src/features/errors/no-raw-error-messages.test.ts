@@ -38,7 +38,7 @@ const ALLOWED: ReadonlyMap<string, string> = new Map([
     "This file.",
   ],
   [
-    "src/features/auth/components/dev-login-panel.tsx",
+    "src/features/auth/components/dev-login.tsx",
     "Local-only developer harness, never shipped to an agent or a seeker. The " +
       "raw message from Clerk is the useful thing there, and translating it " +
       "into reassuring copy would hide exactly what a developer is debugging.",

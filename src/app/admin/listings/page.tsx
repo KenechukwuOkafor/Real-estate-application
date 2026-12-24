@@ -6,7 +6,12 @@ import {
   ListingModerationActions,
   type ModerationListingStatus,
 } from "@/features/admin/components/listing-moderation-actions";
-import { formatListingStatus, formatPriceNaira } from "@/features/listings/format";
+import { formatSubmittedAt } from "@/features/admin/format";
+import {
+  formatAmenity,
+  formatListingStatus,
+  formatPriceNaira,
+} from "@/features/listings/format";
 import { formatRentalDuration } from "@/features/listings/rental-duration";
 import { ListingRevisionActions } from "@/features/admin/components/listing-revision-actions";
 import { listingRevisionDiff } from "@/features/admin/listing-revision-diff";
@@ -80,23 +85,20 @@ export default async function AdminListingsPage() {
   ) as Record<(typeof moderationSections)[number]["status"], typeof listings>;
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,_#f7f4ec_0%,_#efe7da_100%)] px-6 py-10 text-stone-900">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6">
-        <section className="rounded-[2rem] border border-stone-900/10 bg-white/85 p-8 shadow-[0_20px_80px_rgba(48,38,24,0.08)]">
-          <p className="text-sm font-medium uppercase tracking-[0.24em] text-stone-500">
-            Admin moderation
-          </p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-            Pending review queue.
+    <main className="min-h-screen bg-ground px-page py-6 md:py-10 text-ink">
+      <div className="flex w-full flex-col gap-6">
+        <header>
+          <h1 className="text-2xl font-bold tracking-tight md:text-4xl">
+            Listings to review
           </h1>
-        </section>
+        </header>
 
         {suspendedAgents.length > 0 ? (
-          <section className="rounded-[1.75rem] border border-rose-200 bg-white/85 p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-900">
+          <section className="rounded-card border border-fix-line bg-paper p-6">
+            <p className="text-sm font-medium text-fix-ink">
               Suspended agents
             </p>
-            <p className="mt-2 text-sm leading-6 text-stone-700">
+            <p className="mt-2 text-base leading-6 text-body">
               Hidden from seekers and unable to submit. Their conversations and
               inspections continue. Reinstating returns them to verified.
             </p>
@@ -116,21 +118,21 @@ export default async function AdminListingsPage() {
         ) : null}
 
         {listings.length === 0 ? (
-          <div className="rounded-[1.75rem] border border-dashed border-stone-900/15 bg-white/75 p-8 text-stone-600">
+          <div className="rounded-card bg-sunken p-8 text-muted">
             No listings currently require moderation.
           </div>
         ) : null}
 
         {pendingRevisions.length > 0 ? (
-          <section className="rounded-[1.75rem] border border-amber-300 bg-amber-50/60 p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-900">
+          <section className="rounded-card border border-attention-line bg-attention-surface p-6">
+            <p className="text-sm font-medium text-attention-ink">
               Changes awaiting review
             </p>
             <h2 className="mt-2 text-2xl font-semibold">
               {pendingRevisions.length} proposed change
               {pendingRevisions.length === 1 ? "" : "s"}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-amber-900">
+            <p className="mt-2 text-base leading-6 text-attention-ink">
               These listings are live and showing their current details. Only
               what changed is listed below.
             </p>
@@ -160,29 +162,29 @@ export default async function AdminListingsPage() {
                 return (
                   <article
                     key={revision.id}
-                    className="rounded-2xl border border-stone-900/10 bg-white p-5"
+                    className="rounded-tile border border-line bg-paper p-5"
                   >
-                    <p className="text-sm text-stone-600">
+                    <p className="text-sm text-muted">
                       {current?.agent_profiles?.display_name ?? "Unknown agent"}
                     </p>
                     <h3 className="mt-1 text-lg font-semibold">{current?.title}</h3>
 
                     {changes.length === 0 ? (
-                      <p className="mt-3 text-sm text-stone-600">
+                      <p className="mt-3 text-sm text-muted">
                         Nothing differs from the live listing.
                       </p>
                     ) : (
                       <dl className="mt-4 grid gap-3">
                         {changes.map((change) => (
                           <div key={change.label} className="text-sm">
-                            <dt className="font-medium text-stone-900">
+                            <dt className="font-medium text-ink">
                               {change.label}
                             </dt>
                             <dd className="mt-1 flex flex-col gap-1 sm:flex-row sm:gap-3">
-                              <span className="text-stone-500 line-through">
+                              <span className="text-subtle line-through">
                                 {change.before}
                               </span>
-                              <span className="text-emerald-800">{change.after}</span>
+                              <span className="text-verified">{change.after}</span>
                             </dd>
                           </div>
                         ))}
@@ -204,13 +206,13 @@ export default async function AdminListingsPage() {
 
           return (
             <section key={section.status} className="flex flex-col gap-4">
-              <div className="rounded-[1.75rem] border border-stone-900/10 bg-white/70 px-6 py-5">
+              <div className="mt-4 border-t border-line pt-6">
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <h2 className="text-2xl font-semibold tracking-tight">{section.title}</h2>
-                    <p className="mt-1 text-sm text-stone-600">{section.description}</p>
+                    <p className="mt-1 text-sm text-muted">{section.description}</p>
                   </div>
-                  <p className="rounded-full bg-stone-900 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-white">
+                  <p className="rounded-full shrink-0 bg-sunken-strong px-3 py-1 text-sm font-medium text-body">
                     {sectionListings.length} listing
                     {sectionListings.length === 1 ? "" : "s"}
                   </p>
@@ -218,7 +220,7 @@ export default async function AdminListingsPage() {
               </div>
 
               {sectionListings.length === 0 ? (
-                <div className="rounded-[1.5rem] border border-dashed border-stone-900/15 bg-white/70 p-6 text-sm text-stone-500">
+                <div className="rounded-card bg-sunken p-6 text-sm text-subtle">
                   Nothing in this queue right now.
                 </div>
               ) : null}
@@ -231,11 +233,11 @@ export default async function AdminListingsPage() {
                 return (
                   <article
                     key={listing.id}
-                    className="rounded-[1.75rem] border border-stone-900/10 bg-white/85 p-6 shadow-[0_16px_40px_rgba(48,38,24,0.06)]"
+                    className="rounded-card border border-line bg-paper p-4 md:p-5"
                   >
                     <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-                      <div className="max-w-3xl">
-                        <div className="flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap gap-2 text-sm font-medium text-subtle">
                           <span>{formatListingStatus(listing.status)}</span>
                           <span>{listing.property_type.replaceAll("_", " ")}</span>
                           {/*
@@ -246,7 +248,7 @@ export default async function AdminListingsPage() {
                             depend on noticing a suffix further down the card.
                           */}
                           {listing.rental_duration === "sublet" ? (
-                            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-medium text-amber-900">
+                            <span className="rounded-full bg-attention-surface px-2.5 py-0.5 font-medium text-attention-ink">
                               Sublet
                               {listing.sublet_months
                                 ? ` · ${listing.sublet_months} month${
@@ -260,10 +262,10 @@ export default async function AdminListingsPage() {
                           <span>{activeImages.length} image{activeImages.length === 1 ? "" : "s"}</span>
                         </div>
                         <h3 className="mt-2 text-2xl font-semibold">{listing.title}</h3>
-                        <p className="mt-2 text-sm leading-7 text-stone-700">
+                        <p className="mt-2 max-w-[75ch] whitespace-pre-line text-base leading-7 text-body">
                           {listing.description}
                         </p>
-                        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-stone-600">
+                        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-base text-muted">
                           <span>
                             Agent: {listing.agent_profiles?.display_name ?? "Unknown"}
                           </span>
@@ -279,26 +281,38 @@ export default async function AdminListingsPage() {
                             )}
                           </span>
                           <span>
-                            Submitted: {listing.submitted_at ?? "Not submitted"}
+                            Submitted: {formatSubmittedAt(listing.submitted_at)}
                           </span>
                         </div>
+                        {/*
+                          Reviewed because it is published. Seekers read these as
+                          facts about the place, and a moderator who is not shown
+                          one cannot be said to have checked it. The same goes for
+                          photos below: every one, never the first few.
+                        */}
+                        <p className="mt-2 text-base text-muted">
+                          Amenities:{" "}
+                          {((listing.amenities as string[]) ?? [])
+                            .map(formatAmenity)
+                            .join(", ") || "None listed"}
+                        </p>
                         {listing.rejection_reason ? (
-                          <p className="mt-4 rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                          <p className="mt-4 rounded-tile bg-fix-surface px-4 py-3 text-sm text-fix-strong">
                             Rejection reason: {listing.rejection_reason}
                           </p>
                         ) : null}
                         {listing.flag_reason ? (
-                          <p className="mt-4 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                          <p className="mt-4 rounded-tile bg-attention-surface px-4 py-3 text-sm text-attention-ink">
                             Flag reason: {listing.flag_reason}
                           </p>
                         ) : null}
                         {listing.dispute_reason ? (
-                          <p className="mt-4 rounded-2xl bg-stone-100 px-4 py-3 text-sm text-stone-800">
+                          <p className="mt-4 rounded-tile bg-sunken px-4 py-3 text-sm text-ink-soft">
                             Dispute reason: {listing.dispute_reason}
                           </p>
                         ) : null}
                         {activeImages.length > 0 ? (
-                          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                          <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-5">
                             {/*
                               A plain img, for the same reason listing-card.tsx
                               uses one: these are short-lived signed URLs into a
@@ -322,7 +336,6 @@ export default async function AdminListingsPage() {
                               rendered with src="", which is itself invalid.
                             */}
                             {activeImages
-                              .slice(0, 6)
                               .map((image) => ({
                                 id: image.id,
                                 url: signedImages.get(image.storage_path) ?? null,
@@ -332,13 +345,20 @@ export default async function AdminListingsPage() {
                                   image.url !== null,
                               )
                               .map((image) => (
-                                <img
+                                <a
                                   key={image.id}
-                                  alt={`${listing.title} preview`}
-                                  className="aspect-[4/3] rounded-2xl object-cover"
-                                  loading="lazy"
-                                  src={image.url}
-                                />
+                                  className="block overflow-hidden rounded-tile bg-track focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+                                  href={image.url}
+                                  rel="noreferrer"
+                                  target="_blank"
+                                >
+                                  <img
+                                    alt={`${listing.title}, open full size`}
+                                    className="aspect-[4/3] w-full object-cover"
+                                    loading="lazy"
+                                    src={image.url}
+                                  />
+                                </a>
                               ))}
                           </div>
                         ) : null}

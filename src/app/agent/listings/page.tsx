@@ -77,71 +77,48 @@ export default async function AgentListingsPage({
   );
 
   return (
-    <main className="px-5 py-8 text-ink md:px-8 md:py-10">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-sm font-medium uppercase tracking-[0.24em] text-subtle">
+    <main className="px-page py-6 text-ink md:py-10">
+      <div className="flex w-full flex-col gap-5">
+        <header>
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
               Your listings
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">
-              What each one is doing.
             </h1>
+            <Link
+              className="flex h-11 shrink-0 items-center rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover"
+              href="/agent/listings/new"
+            >
+              Add a listing
+            </Link>
           </div>
-          <Link
-            className="rounded-full bg-action px-5 py-3 text-sm font-medium text-on-action"
-            href="/agent/listings/new"
-          >
-            New draft
-          </Link>
-        </header>
-
-        <section className="rounded-card border border-line bg-paper/80 p-6">
-          <div className="flex flex-wrap items-center gap-3">
-            {!entitlement.isVerified ? (
-              <span className="rounded-full bg-attention-surface px-3 py-1.5 text-xs font-semibold text-attention-ink">
-                Not yet verified
-              </span>
-            ) : entitlement.activeSubscription ? (
-              <span className="rounded-full bg-verified-surface px-3 py-1.5 text-xs font-semibold text-verified-ink">
-                {entitlement.activeSubscription.plan.charAt(0).toUpperCase() +
-                  entitlement.activeSubscription.plan.slice(1)}{" "}
-                plan active
-              </span>
-            ) : entitlement.freeListingQuota > 0 ? (
-              <span className="rounded-full bg-verified-surface px-3 py-1.5 text-xs font-semibold text-verified-ink">
-                {entitlement.freeListingQuota} submission slot
-                {entitlement.freeListingQuota === 1 ? "" : "s"} remaining
-              </span>
-            ) : (
-              <span className="rounded-full bg-fix-surface px-3 py-1.5 text-xs font-semibold text-fix-strong">
-                No submission slots
-              </span>
-            )}
-          </div>
-          <p className="mt-3 text-sm leading-7 text-body">
+          <p className="mt-2 max-w-[65ch] text-base leading-6 text-muted">
             {!entitlement.isVerified ? (
               <>
-                Drafts are free and unlimited. To submit one for review you need
-                identity verification —{" "}
-                <Link className="font-medium underline" href="/agent/verification">
+                Drafts are free. To submit one for review you need to be
+                verified:{" "}
+                <Link
+                  className="font-medium text-action underline underline-offset-4"
+                  href="/agent/verification"
+                >
                   start verification
                 </Link>
                 .
               </>
             ) : entitlement.activeSubscription ? (
-              "Your subscription covers listing submissions. Drafts are always free."
+              "Your plan covers listing submissions. Drafts are always free."
             ) : entitlement.freeListingQuota > 0 ? (
-              "One slot is used each time you submit a listing for review. Marking a listing as taken costs nothing, in either direction."
+              `${entitlement.freeListingQuota} submission ${
+                entitlement.freeListingQuota === 1 ? "slot" : "slots"
+              } left. Sending a listing for review uses one; marking it taken never does.`
             ) : (
-              "You have no submission slots left. Drafts are still free and unlimited, and existing listings are not affected."
+              "You have no submission slots left. Drafts are still free, and your existing listings are not affected."
             )}
           </p>
-        </section>
+        </header>
 
         {cards.length === 0 ? (
-          <div className="rounded-card border border-dashed border-line-strong bg-paper/75 p-8 text-muted">
-            No listings yet. Create your first draft to begin.
+          <div className="rounded-card bg-sunken px-6 py-12 text-center text-base text-muted">
+            No listings yet. Add your first one to begin.
           </div>
         ) : (
           <AgentListingsList

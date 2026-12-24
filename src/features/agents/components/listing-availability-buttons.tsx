@@ -72,7 +72,7 @@ export function MarkTakenButton({
   if (!confirming) {
     return (
       <button
-        className="rounded-full border border-line-strong bg-paper px-5 py-3 text-center text-sm font-medium text-ink transition-colors hover:bg-sunken"
+        className="rounded-control border border-line-strong bg-paper h-11 px-4 text-center text-base font-medium text-ink transition-colors hover:bg-sunken"
         onClick={() => setConfirming(true)}
         type="button"
       >
@@ -103,7 +103,7 @@ export function MarkTakenButton({
 
       <div className="mt-4 flex flex-wrap gap-2">
         <button
-          className="rounded-full bg-action px-4 py-2 text-sm font-medium text-on-action disabled:opacity-60"
+          className="rounded-control bg-action h-11 px-4 text-base font-medium text-on-action disabled:opacity-60"
           disabled={isPending}
           onClick={async () => {
             if (await run()) setConfirming(false);
@@ -113,7 +113,7 @@ export function MarkTakenButton({
           {isPending ? "Marking..." : "Yes, it's taken"}
         </button>
         <button
-          className="rounded-full border border-line-strong bg-paper px-4 py-2 text-sm font-medium text-body disabled:opacity-60"
+          className="rounded-control border border-line-strong bg-paper h-11 px-4 text-base font-medium text-body disabled:opacity-60"
           disabled={isPending}
           onClick={() => {
             setConfirming(false);
@@ -134,7 +134,7 @@ export function MarkAvailableButton({ listingId }: { listingId: string }) {
   return (
     <div className="flex flex-col gap-2">
       <button
-        className="rounded-full bg-action px-5 py-3 text-center text-sm font-medium text-on-action transition-colors hover:bg-action-hover disabled:opacity-60"
+        className="rounded-control bg-action h-11 px-4 text-center text-base font-medium text-on-action transition-colors hover:bg-action-hover disabled:opacity-60"
         disabled={isPending}
         onClick={() => void run()}
         type="button"

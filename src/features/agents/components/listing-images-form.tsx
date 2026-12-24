@@ -1,166 +1,92 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { createSupabaseBrowserClient } from "@/lib/db/supabase/browser";
-import { errorCopyForResponse } from "@/features/errors/error-copy";
+import {
+  PhotoUploadError,
+  uploadListingPhotos,
+} from "@/features/agents/listing-draft/photos";
+import { PHOTO_TYPES, preparePhoto } from "@/features/agents/prepare-photo";
+import { FALLBACK_ERROR_COPY } from "@/features/errors/error-copy";
 
-type ListingImagesFormProps = {
-  listingId: string;
-};
-
-export function ListingImagesForm({ listingId }: ListingImagesFormProps) {
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [uploadedPreviews, setUploadedPreviews] = useState<string[]>([]);
-  const [message, setMessage] = useState<string | null>(null);
+/**
+ * Add photos to a listing that already exists.
+ *
+ * Choosing them is the whole action. It used to be choose, then notice a second
+ * button and press that too, and leaving in between lost them silently.
+ */
+export function ListingImagesForm({ listingId }: { listingId: string }) {
+  const router = useRouter();
+  const [status, setStatus] = useState<string | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setIsSubmitting(true);
-    setMessage(null);
+  async function onChoose(files: File[]) {
+    if (files.length === 0) return;
+
+    setIsBusy(true);
     setError(null);
+    setStatus("Getting photos ready…");
 
-    if (selectedFiles.length === 0) {
-      setError("Select at least one image to upload.");
-      setIsSubmitting(false);
-      return;
+    const photos: Array<{ blob: Blob; id: string }> = [];
+    for (const file of files) {
+      const blob = await preparePhoto(file);
+      if (blob) photos.push({ blob, id: crypto.randomUUID() });
     }
+    const unreadable = files.length - photos.length;
 
-    const uploadTargetsResponse = await fetch(
-      `/api/agent/listings/${listingId}/image-upload-urls`,
-      {
-        body: JSON.stringify({
-          files: selectedFiles.map((file) => ({
-            contentType: file.type,
-            fileName: file.name,
-          })),
-        }),
-        headers: { "Content-Type": "application/json" },
-        method: "POST",
-      },
-    );
-
-    const uploadTargetsPayload = (await uploadTargetsResponse.json().catch(() => null)) as
-      | {
-          data?: {
-            bucket?: string;
-            uploads?: Array<{
-              path: string;
-              publicUrl: string;
-              token: string;
-            }>;
-          };
-          error?: { message?: string };
-        }
-      | null;
-
-    if (!uploadTargetsResponse.ok || !uploadTargetsPayload?.data?.uploads) {
-      setError(errorCopyForResponse(uploadTargetsPayload));
-      setIsSubmitting(false);
-      return;
-    }
-
-    const bucketName = uploadTargetsPayload.data.bucket ?? "listing-media";
-    const uploads = uploadTargetsPayload.data.uploads;
-    const supabase = createSupabaseBrowserClient();
-
-    const uploadResults = await Promise.all(
-      uploads.map(async (upload, index) => {
-        const file = selectedFiles[index];
-        const result = await supabase.storage
-          .from(bucketName)
-          .uploadToSignedUrl(upload.path, upload.token, file, {
-            contentType: file.type,
-          });
-
-        if (result.error) {
-          throw result.error;
-        }
-
-        return upload;
-      }),
-    ).catch((uploadError) => {
-      setError(
-        uploadError instanceof Error
-          ? uploadError.message
-          : "Unable to upload images to storage.",
+    try {
+      if (photos.length > 0) {
+        await uploadListingPhotos({
+          listingId,
+          onProgress: (done) => setStatus(`Sending photos: ${done} of ${photos.length}…`),
+          photos,
+          uploaded: new Map(),
+        });
+        router.refresh();
+      }
+      setStatus(
+        photos.length > 0
+          ? `${photos.length} ${photos.length === 1 ? "photo" : "photos"} added.`
+          : null,
       );
-      setIsSubmitting(false);
-      return null;
-    });
-
-    if (!uploadResults) {
-      return;
+      if (unreadable > 0) {
+        setError(`${unreadable} could not be opened. Try JPG or PNG.`);
+      }
+    } catch (cause) {
+      setStatus(null);
+      setError(cause instanceof PhotoUploadError ? cause.message : FALLBACK_ERROR_COPY);
     }
 
-    const response = await fetch(`/api/agent/listings/${listingId}/images`, {
-      body: JSON.stringify({
-        // Path and ordering only — the server reads URL, type and size from
-        // the object it can see in the bucket.
-        images: uploadResults.map((upload, index) => ({
-          position: index,
-          storagePath: upload.path,
-        })),
-      }),
-      headers: { "Content-Type": "application/json" },
-      method: "POST",
-    });
-
-    const payload = (await response.json().catch(() => null)) as
-      | { data?: { count?: number }; error?: { message?: string } }
-      | null;
-
-    if (!response.ok) {
-      setError(errorCopyForResponse(payload));
-      setIsSubmitting(false);
-      return;
-    }
-
-    setUploadedPreviews(uploadResults.map((upload) => upload.publicUrl));
-    setMessage(`Images registered. Active image count: ${payload?.data?.count ?? 0}.`);
-    setIsSubmitting(false);
+    setIsBusy(false);
   }
 
   return (
-    <form className="flex flex-col gap-3" onSubmit={onSubmit}>
-      <input
-        accept="image/*"
-        className="rounded-field border border-line bg-paper px-4 py-3 text-sm"
-        multiple
-        onChange={(event) =>
-          setSelectedFiles(Array.from(event.target.files ?? []))
-        }
-        type="file"
-      />
-      {selectedFiles.length > 0 ? (
-        <p className="text-xs text-muted">
-          {selectedFiles.length} file(s) selected.
-        </p>
-      ) : null}
-      {error ? <p className="text-xs text-fix">{error}</p> : null}
-      {message ? <p className="text-xs text-verified">{message}</p> : null}
-      {uploadedPreviews.length > 0 ? (
-        <div className="grid grid-cols-3 gap-2">
-          {uploadedPreviews.map((preview) => (
-            <img
-              key={preview}
-              alt="Uploaded listing preview"
-              className="aspect-square rounded-xl object-cover"
-              src={preview}
-            />
-          ))}
-        </div>
-      ) : null}
-      <button
-        className="self-start rounded-full border border-line bg-paper px-4 py-2 text-sm font-medium text-ink-soft disabled:opacity-60"
-        disabled={isSubmitting}
-        type="submit"
+    <div className="flex flex-col gap-2">
+      <label
+        className={`relative flex h-11 w-fit items-center rounded-control border border-line-strong bg-paper px-4 text-base font-medium text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-action ${
+          isBusy ? "opacity-60" : "cursor-pointer hover:bg-sunken"
+        }`}
       >
-        {isSubmitting ? "Uploading..." : "Upload images"}
-      </button>
-    </form>
+        Add photos
+        <input
+          accept={PHOTO_TYPES}
+          className="sr-only"
+          disabled={isBusy}
+          multiple
+          onChange={(event) => {
+            const files = Array.from(event.target.files ?? []);
+            event.target.value = "";
+            void onChoose(files);
+          }}
+          type="file"
+        />
+      </label>
+      <p aria-live="polite" className="text-base text-muted empty:hidden">
+        {status}
+      </p>
+      {error ? <p className="text-base text-fix">{error}</p> : null}
+    </div>
   );
 }

@@ -668,6 +668,20 @@ asserted. The name was a field on a row, so it was assumed.
 - Write the assertion that would catch the feature being deleted, not the
   assertion that confirms it was written.
 
+## A guard in front can silence the alarm behind it
+
+The public agent page's view counter had a route, a service, a policy, tests for
+each, and an alert for views that matched nobody. It never counted one signed-out
+visit. The middleware protected `/api/agent(.*)`, which also matches
+`/api/agents/…`, so every signed-out call got a 404 before the route ran. The
+alert lives inside the route, so it could not fire either. Found in December 2026
+by opening the page as a signed-out visitor and reading the network log.
+
+Each part was tested by calling it directly, which starts behind the guard. The
+rule: **something meant for signed-out people is tested through the middleware.**
+`src/lib/auth/protected-routes.test.ts` now sorts every API route into public or
+protected, and a new route that is on neither list fails it.
+
 ---
 
 # Correctness Does Not Compose
@@ -786,6 +800,31 @@ above either way; the count is the argument.
 Until then the mitigation is procedural, and it is cheap: **run
 `npm run test:rendered` before opening a PR that touches a rendered surface.**
 A slice that changes what a page says has to look at the page.
+
+---
+
+# A Server Test Cannot See the Browser Build
+
+## The instance
+
+Every upload from a real browser failed before it began: listing photos, agent
+photos and verification documents. So no real agent could have been verified.
+
+The browser client read its two settings through `appEnv`, which looks them up
+by name. Next.js puts a setting into browser code by replacing the literal text
+`process.env.NEXT_PUBLIC_…`, and cannot see through a lookup. On a server, and
+therefore in every test, the lookup works. The rendered suites read HTML and
+never run the page, so they passed too. It was found in December 2026 by walking
+through "Add a listing" in Chrome.
+
+## The rule
+
+**A flow that depends on browser code is not working until it has been done once
+in a browser.** Reading it, type-checking it and testing it on a server are all
+compatible with it never having worked.
+
+`src/lib/client-env.test.ts` reads the source of every client file and refuses a
+setting reached through `appEnv` or by name.
 
 ---
 

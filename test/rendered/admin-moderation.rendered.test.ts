@@ -80,6 +80,8 @@ describe("admin moderation queue", () => {
 
     expect(page.status).toBe(200);
     expect(page.text).toContain("Pending review");
+    // Published, so reviewed. It was missing from this screen entirely.
+    expect(page.text).toContain("Amenities:");
   });
 
   it("shows a sublet as a sublet, with its length", async () => {

@@ -19,6 +19,7 @@ import {
   getCurrentAgentListingForEdit,
   getCurrentAgentPendingRevision,
 } from "@/server/services/agent-service";
+import { listAreaChoices } from "@/server/services/area-choices-service";
 import { signListingImagePaths } from "@/server/services/listing-media-service";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +57,7 @@ export default async function EditListingPage({ params }: EditListingPageProps) 
     ? await getCurrentAgentPendingRevision(listing.id).catch(() => null)
     : null;
   const hold = moderationHold(listing);
+  const areas = editable ? await listAreaChoices() : [];
 
   // Only on the branches that offer a route to a person, so every other render
   // of this page pays nothing for it.
@@ -80,26 +82,22 @@ export default async function EditListingPage({ params }: EditListingPageProps) 
   );
 
   return (
-    <main className="px-5 py-8 md:px-8 md:py-10 text-ink">
-      <div className="mx-auto flex max-w-4xl flex-col gap-6">
-        <section className="rounded-hero border border-line bg-card p-8 shadow-raised">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <p className="text-sm font-medium uppercase tracking-[0.24em] text-subtle">
-                {formatListingStatus(listing.status)}
-              </p>
-              <h1 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">
-                {listing.title}
-              </h1>
-            </div>
-            <Link
-              className="rounded-full border border-line bg-sunken px-4 py-2 text-sm font-medium text-body"
-              href="/agent/listings"
-            >
-              Back to listings
-            </Link>
-          </div>
-        </section>
+    <main className="px-page py-6 text-ink md:py-10">
+      <div className="flex w-full flex-col gap-6">
+        <header>
+          <Link
+            className="-ml-2 inline-flex h-11 items-center gap-1.5 rounded-control px-2 text-base font-medium text-body hover:bg-sunken-strong"
+            href="/agent/listings"
+          >
+            <span aria-hidden="true">←</span> Your listings
+          </Link>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight md:text-4xl">
+            {listing.title}
+          </h1>
+          <p className="mt-1 text-base text-muted">
+            {formatListingStatus(listing.status)}
+          </p>
+        </header>
 
         {/*
           The rejection reason, next to the thing being fixed.
@@ -127,7 +125,7 @@ export default async function EditListingPage({ params }: EditListingPageProps) 
           opens their listing to find out what happened should find out.
         */}
         {hold ? (
-          <section className="rounded-card border border-line-bold bg-card p-6">
+          <section className="rounded-card border border-line-bold bg-card p-4 md:p-6">
             <h2 className="text-lg font-semibold">{hold.heading}</h2>
             <p className="mt-3 text-sm font-medium uppercase tracking-[0.18em] text-subtle">
               {hold.reasonLabel}
@@ -169,28 +167,24 @@ export default async function EditListingPage({ params }: EditListingPageProps) 
 
         {editable ? (
           <>
-            <section className="rounded-card border border-line bg-card p-6">
-              <h2 className="text-xl font-semibold">Listing details</h2>
-              <p className="mt-1 text-sm text-muted">
+            <section className="rounded-card border border-line bg-card p-4 md:p-6">
+              <h2 className="text-xl font-semibold tracking-tight">Listing details</h2>
+              <p className="mt-1 max-w-[65ch] text-base text-muted">
                 Changes are saved to your draft. They do not go live until the
                 listing is submitted and approved.
               </p>
               <div className="mt-6">
                 <ListingForm
+                  areas={areas}
                   listing={{
                     amenities: (listing.amenities as string[]) ?? [],
                     area: listing.area,
                     bathrooms: listing.bathrooms,
-                    bedrooms: listing.bedrooms,
-                    city: listing.city,
                     description: listing.description,
                     id: listing.id,
-                    latitude: listing.latitude,
-                    longitude: listing.longitude,
                     priceNaira: listing.price_naira,
                     propertyType: listing.property_type,
                     rentalDuration: listing.rental_duration,
-                    state: listing.state,
                     subletMonths: listing.sublet_months,
                     title: listing.title,
                   }}
@@ -198,12 +192,12 @@ export default async function EditListingPage({ params }: EditListingPageProps) 
               </div>
             </section>
 
-            <section className="rounded-card border border-line bg-card p-6">
-              <h2 className="text-xl font-semibold">Photos</h2>
-              <p className="mt-1 text-sm text-muted">
-                {images.length} image{images.length === 1 ? "" : "s"} on this
-                listing. A listing needs at least three before it can be
-                submitted.
+            <section className="rounded-card border border-line bg-card p-4 md:p-6">
+              <h2 className="text-xl font-semibold tracking-tight">Photos</h2>
+              <p className="mt-1 max-w-[65ch] text-base text-muted">
+                {images.length} {images.length === 1 ? "photo" : "photos"} on this
+                listing. It needs at least 3 to go for review, and can have up to
+                10.
               </p>
               <div className="mt-6 flex flex-col gap-6">
                 <ListingImageManager
@@ -220,9 +214,9 @@ export default async function EditListingPage({ params }: EditListingPageProps) 
             </section>
           </>
         ) : isLive ? (
-          <section className="rounded-card border border-line bg-card p-6">
-            <h2 className="text-xl font-semibold">Change this listing</h2>
-            <p className="mt-1 text-sm text-muted">
+          <section className="rounded-card border border-line bg-card p-4 md:p-6">
+            <h2 className="text-xl font-semibold tracking-tight">Change this listing</h2>
+            <p className="mt-1 max-w-[65ch] text-base text-muted">
               {listing.status === "rented"
                 ? "This listing is off the market, but it has been reviewed — so changes still go to a moderator before it goes back into search."
                 : "This listing is live. Changes go to a moderator before seekers see them."}
@@ -248,8 +242,8 @@ export default async function EditListingPage({ params }: EditListingPageProps) 
             than 404ing. An agent following a link from their own list deserves
             to be told why the listing is locked, not shown a dead end.
           */
-          <section className="rounded-card border border-line bg-card p-6">
-            <h2 className="text-xl font-semibold">This listing cannot be edited</h2>
+          <section className="rounded-card border border-line bg-card p-4 md:p-6">
+            <h2 className="text-xl font-semibold tracking-tight">This listing cannot be edited</h2>
             <p className="mt-3 text-sm leading-7 text-body">
               Only drafts and rejected listings can be changed directly. This one
               is {formatListingStatus(listing.status).toLowerCase()}.

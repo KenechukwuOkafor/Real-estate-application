@@ -65,57 +65,54 @@ export default async function DashboardPage() {
   const shortcut = roleShortcut(result.roles);
 
   return (
-    <main className="px-5 py-8 text-stone-900 md:px-8 md:py-10">
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-        <section className="rounded-[2rem] border border-stone-900/10 bg-white/85 p-8 shadow-[0_20px_80px_rgba(48,38,24,0.08)]">
-          <p className="text-sm font-medium uppercase tracking-[0.24em] text-stone-500">
-            Your inspection requests
-          </p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">
+    <main className="px-page py-6 text-ink md:py-10">
+      <div className="flex w-full flex-col gap-6">
+        <header>
+          <h1 className="text-2xl font-bold tracking-tight md:text-4xl">
             {waiting.length === 0
               ? "Nothing waiting on an answer."
               : `${waiting.length} ${waiting.length === 1 ? "request is" : "requests are"} waiting for a reply.`}
           </h1>
-          <p className="mt-3 text-sm leading-6 text-stone-600">
+          <p className="mt-2 max-w-[65ch] text-base leading-7 text-muted">
             An agent has 48 hours to answer. After that the request closes and
             you can ask again, or look elsewhere.
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
-              className="rounded-full bg-stone-900 px-5 py-2.5 text-sm font-medium text-white"
+              className="inline-flex h-11 items-center rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover"
               href="/"
             >
               Browse listings
             </Link>
             <Link
-              className="rounded-full border border-stone-900/10 bg-white px-5 py-2.5 text-sm font-medium text-stone-800"
+              className="inline-flex h-11 items-center rounded-control border border-line-strong bg-paper px-4 text-base font-medium text-ink hover:bg-sunken"
               href="/chats"
             >
               Chats
             </Link>
             {shortcut ? (
               <Link
-                className="rounded-full border border-stone-900/10 bg-white px-5 py-2.5 text-sm font-medium text-stone-800"
+                className="inline-flex h-11 items-center rounded-control border border-line-strong bg-paper px-4 text-base font-medium text-ink hover:bg-sunken"
                 href={shortcut.href}
               >
                 {shortcut.label}
               </Link>
             ) : null}
           </div>
-        </section>
+        </header>
 
         {requests.length === 0 ? (
-          <section className="rounded-[1.75rem] border border-dashed border-stone-900/15 bg-white/70 p-8 text-center">
-            <p className="text-base font-medium text-stone-900">
+          <section className="rounded-card bg-sunken p-8 text-center">
+            <p className="text-base font-medium text-ink">
               You have not asked to see anywhere yet.
             </p>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-stone-600">
+            <p className="mx-auto mt-2 max-w-md text-base leading-6 text-muted">
               Send an inspection request from any listing and it will appear
               here, with how long the agent has left to answer.
             </p>
             <Link
-              className="mt-5 inline-block rounded-full bg-stone-900 px-5 py-2.5 text-sm font-medium text-white"
+              className="mt-5 inline-flex h-11 items-center rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover"
               href="/"
             >
               Find a place
@@ -123,7 +120,7 @@ export default async function DashboardPage() {
           </section>
         ) : null}
 
-        <ul className="flex flex-col gap-4">
+        <ul className="grid items-start gap-4 xl:grid-cols-2">
           {requests.map((request) => {
             const isWaiting = request.effectiveStatus === "requested";
             const isExpired = request.effectiveStatus === "expired";
@@ -133,14 +130,14 @@ export default async function DashboardPage() {
 
             return (
               <li
-                className={`rounded-[1.75rem] border border-stone-900/10 p-6 ${
-                  isExpired || isLapsed ? "bg-white/50" : "bg-white/85"
+                className={`rounded-card border border-line p-4 md:p-5 ${
+                  isExpired || isLapsed ? "bg-sunken" : "bg-paper"
                 }`}
                 key={request.id}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-lg font-semibold text-stone-900">
+                    <p className="text-lg font-semibold text-ink">
                       {request.listingSlug ? (
                         <Link
                           className="underline underline-offset-4"
@@ -152,17 +149,17 @@ export default async function DashboardPage() {
                         request.listingTitle
                       )}
                     </p>
-                    <p className="mt-1 text-sm text-stone-600">
+                    <p className="mt-1 text-base text-muted">
                       You asked {request.agentName}
                     </p>
-                    <p className="mt-1 text-xs text-stone-500">
+                    <p className="mt-1 text-sm text-subtle">
                       Sent {formatRequestedAt(request.requestedAt)}
                     </p>
                   </div>
 
                   <div className="flex flex-col items-end gap-1.5">
                     <span
-                      className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+                      className={`rounded-full px-3 py-1 text-sm font-medium ${
                         SEEKER_STATUS_CLASSES[request.effectiveStatus]
                       }`}
                     >
@@ -197,20 +194,20 @@ export default async function DashboardPage() {
                     again" would ask them to ignore it. Leading with somewhere
                     else to look does not.
                   */
-                  <div className="mt-5 border-t border-stone-900/10 pt-4">
-                    <p className="text-sm text-stone-600">
+                  <div className="mt-5 border-t border-line pt-4">
+                    <p className="text-base text-muted">
                       {seekerStatusDetail("expired", request.agentName)}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-3">
                       <Link
-                        className="rounded-full bg-stone-900 px-4 py-2 text-sm font-medium text-white"
+                        className="inline-flex h-11 items-center rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover"
                         href={`/?${request.similarListingsQuery}`}
                       >
                         See similar places
                       </Link>
                       {request.listingSlug ? (
                         <Link
-                          className="rounded-full border border-stone-900/15 bg-white px-4 py-2 text-sm font-medium text-stone-800"
+                          className="inline-flex h-11 items-center rounded-control border border-line-strong bg-paper px-4 text-base font-medium text-ink hover:bg-sunken"
                           href={`/listings/${request.listingSlug}`}
                         >
                           Ask again
@@ -229,14 +226,14 @@ export default async function DashboardPage() {
                   see conversationExists.
                 */}
                 {request.hasConversation && request.chatId ? (
-                  <div className="mt-5 border-t border-stone-900/10 pt-4">
+                  <div className="mt-5 border-t border-line pt-4">
                     <Link
-                      className="inline-flex items-center gap-2 rounded-full bg-stone-900 px-4 py-2 text-sm font-medium text-white"
+                      className="inline-flex h-11 items-center gap-2 rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover"
                       href={`/chats/${request.chatId}`}
                     >
                       Open the conversation
                       {request.unreadMessageCount > 0 ? (
-                        <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs">
+                        <span className="rounded-full bg-paper/20 px-2 py-0.5 text-xs">
                           {request.unreadMessageCount} new
                         </span>
                       ) : null}
@@ -251,7 +248,7 @@ export default async function DashboardPage() {
                     lapse count 0030 started keeping would record it against an
                     agent who did nothing wrong.
                   */
-                  <div className="mt-5 border-t border-stone-900/10 pt-4">
+                  <div className="mt-5 border-t border-line pt-4">
                     <CancelInspectionRequest
                       agentName={request.agentName}
                       inspectionRequestId={request.id}
@@ -268,20 +265,20 @@ export default async function DashboardPage() {
                     offered because blocksNewRequest no longer blocks a lapsed
                     row, but it does not lead: somewhere else to look does.
                   */
-                  <div className="mt-5 border-t border-stone-900/10 pt-4">
-                    <p className="text-sm text-stone-600">
+                  <div className="mt-5 border-t border-line pt-4">
+                    <p className="text-base text-muted">
                       {seekerStatusDetail("lapsed", request.agentName)}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-3">
                       <Link
-                        className="rounded-full bg-stone-900 px-4 py-2 text-sm font-medium text-white"
+                        className="inline-flex h-11 items-center rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover"
                         href={`/?${request.similarListingsQuery}`}
                       >
                         See similar places
                       </Link>
                       {request.listingSlug ? (
                         <Link
-                          className="rounded-full border border-stone-900/15 bg-white px-4 py-2 text-sm font-medium text-stone-800"
+                          className="inline-flex h-11 items-center rounded-control border border-line-strong bg-paper px-4 text-base font-medium text-ink hover:bg-sunken"
                           href={`/listings/${request.listingSlug}`}
                         >
                           Ask again
@@ -292,20 +289,20 @@ export default async function DashboardPage() {
                 ) : null}
 
                 {isCompleted ? (
-                  <div className="mt-5 border-t border-stone-900/10 pt-4">
-                    <p className="text-sm text-stone-600">
+                  <div className="mt-5 border-t border-line pt-4">
+                    <p className="text-base text-muted">
                       {seekerStatusDetail("completed", request.agentName)}
                     </p>
                   </div>
                 ) : null}
 
                 {request.effectiveStatus === "declined" ? (
-                  <div className="mt-5 border-t border-stone-900/10 pt-4">
-                    <p className="text-sm text-stone-600">
+                  <div className="mt-5 border-t border-line pt-4">
+                    <p className="text-base text-muted">
                       {seekerStatusDetail("declined", request.agentName)}
                     </p>
                     <Link
-                      className="mt-3 inline-block rounded-full bg-stone-900 px-4 py-2 text-sm font-medium text-white"
+                      className="mt-3 inline-flex h-11 items-center rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover"
                       href={`/?${request.similarListingsQuery}`}
                     >
                       See similar places

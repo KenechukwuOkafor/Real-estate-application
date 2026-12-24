@@ -128,9 +128,9 @@ function ownedListing(overrides: Record<string, unknown> = {}) {
   return {
     id: "listing_1",
     listing_images: [
-      { deleted_at: null, id: "img_1" },
-      { deleted_at: null, id: "img_2" },
-      { deleted_at: null, id: "img_3" },
+      { deleted_at: null, id: "img_1", position: 0 },
+      { deleted_at: null, id: "img_2", position: 1 },
+      { deleted_at: null, id: "img_3", position: 2 },
     ],
     status: "draft",
     ...overrides,
@@ -330,7 +330,8 @@ describe("registerCurrentAgentListingImages", () => {
         images: [
           {
             mimeType: "image/webp",
-            position: 0,
+            // After the three it already has, though the caller said 0.
+            position: 3,
             sizeBytes: 51_200,
             storagePath: uploadedPath,
           },
@@ -338,6 +339,29 @@ describe("registerCurrentAgentListingImages", () => {
         listingId: "listing_1",
       },
     );
+  });
+
+  /**
+   * Every upload numbers its own photos from 0 and live positions are unique
+   * per listing, so the second visit to a listing used to fail outright.
+   */
+  it("adds to a listing whose first photo was removed without reusing a position", async () => {
+    getOwnedListing.mockResolvedValue(
+      ownedListing({
+        listing_images: [
+          { deleted_at: "2026-01-01", id: "img_1", position: 9 },
+          { deleted_at: null, id: "img_2", position: 1 },
+          { deleted_at: null, id: "img_3", position: 4 },
+        ],
+      }),
+    );
+
+    await registerCurrentAgentListingImages({
+      images: [{ position: 0, storagePath: uploadedPath }],
+      listingId: "listing_1",
+    });
+
+    expect(registerListingImages.mock.calls[0][1].images[0].position).toBe(5);
   });
 
   it("rejects a path that was never uploaded", async () => {

@@ -63,20 +63,20 @@ export function AgentSuspensionControl({
 
   if (verificationStatus === "suspended") {
     return (
-      <div className="flex flex-col gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-950">
+      <div className="flex flex-col gap-2 rounded-tile border border-fix-line bg-fix-surface p-3 text-sm text-fix-ink">
         <p>
           <span className="font-semibold">{agentName} is suspended.</span>{" "}
           {suspensionReason ? `“${suspensionReason}”` : "No reason was recorded."}
         </p>
         <button
-          className="self-start rounded-full border border-rose-300 bg-white px-4 py-2 font-medium text-rose-900 disabled:opacity-60"
+          className="self-start h-11 rounded-control border border-fix-line bg-paper px-4 text-base font-medium text-fix hover:bg-fix-surface disabled:opacity-60"
           disabled={isSubmitting}
           onClick={() => send("reinstate")}
           type="button"
         >
           {isSubmitting ? "Reinstating…" : "Reinstate"}
         </button>
-        {error ? <p className="text-xs text-rose-700">{error}</p> : null}
+        {error ? <p className="text-base text-fix">{error}</p> : null}
       </div>
     );
   }
@@ -90,7 +90,7 @@ export function AgentSuspensionControl({
   if (!open) {
     return (
       <button
-        className="self-start text-sm font-medium text-stone-600 underline underline-offset-4"
+        className="self-start text-sm font-medium text-muted underline underline-offset-4"
         onClick={() => setOpen(true)}
         type="button"
       >
@@ -100,15 +100,15 @@ export function AgentSuspensionControl({
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-stone-300 bg-stone-50 p-3 text-sm">
-      <p className="text-stone-700">
+    <div className="flex flex-col gap-2 rounded-tile border border-line-strong bg-sunken p-3 text-sm">
+      <p className="text-body">
         Suspending hides {agentName} and all their listings from seekers, and stops them
         submitting listings or changes. Their conversations and inspections carry on.
       </p>
       <label className="flex flex-col gap-1.5">
-        <span className="font-medium text-stone-800">Reason the agent will read</span>
+        <span className="font-medium text-ink-soft">Reason the agent will read</span>
         <textarea
-          className="min-h-20 rounded-2xl border border-stone-900/10 bg-white px-4 py-3"
+          className="min-h-20 rounded-tile border border-line bg-paper px-4 py-3"
           onChange={(event) => setReason(event.target.value)}
           placeholder="Required. Say what happened and what would resolve it — the agent sees exactly this."
           value={reason}
@@ -116,7 +116,7 @@ export function AgentSuspensionControl({
       </label>
       <div className="flex flex-wrap gap-3">
         <button
-          className="rounded-full bg-rose-700 px-4 py-2 font-medium text-white disabled:opacity-60"
+          className="h-11 rounded-control bg-fix px-4 text-base font-semibold text-on-action hover:bg-fix-strong disabled:opacity-60"
           disabled={isSubmitting}
           onClick={() => send("suspend")}
           type="button"
@@ -124,7 +124,7 @@ export function AgentSuspensionControl({
           {isSubmitting ? "Suspending…" : `Suspend ${agentName}`}
         </button>
         <button
-          className="rounded-full border border-stone-900/15 bg-white px-4 py-2 font-medium text-stone-700"
+          className="h-11 rounded-control border border-line-strong bg-paper px-4 text-base font-medium text-ink hover:bg-sunken"
           onClick={() => {
             setOpen(false);
             setError(null);
@@ -134,7 +134,7 @@ export function AgentSuspensionControl({
           Cancel
         </button>
       </div>
-      {error ? <p className="text-xs text-rose-700">{error}</p> : null}
+      {error ? <p className="text-base text-fix">{error}</p> : null}
     </div>
   );
 }

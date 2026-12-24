@@ -192,12 +192,13 @@ Adopted December 2026, starting with the browse and listing pages.
 
 **Photographs carry the colour; the interface stays out of the way.** The
 ground is white, text is near-black, borders are hairlines, and there is one
-brand green. The earlier sand palette, large radii and tracked capitals made
+brand blue (`#006AFF`). The earlier sand palette, large radii and tracked capitals made
 every block look equally important and pushed the first home below the fold.
 
-- **Green means "Ruvo stands behind this" or "do this next".** It marks the
-  primary action and the trust signal, and nothing else. Selected filters are
-  ink, so a filter never looks like an endorsement.
+- **Blue means "do this next"; green means "Ruvo checked this".** Blue marks
+  primary actions, links that act and the current tab. Green is kept for the
+  trust signal alone, so a button never looks like an endorsement. Selected
+  filters are ink, which is neither.
 - **The brand is not a town.** Nsukka is where Ruvo starts. Copy that states
   where Ruvo is open reads `CURRENT_MARKET`, and never says "near you", because
   Ruvo does not know where the visitor is.
@@ -209,11 +210,27 @@ every block look equally important and pushed the first home below the fold.
   had drifted into two designs with different filters.
 - **Text is 16px by default and touch targets are at least 40px,** 44px or more
   for primary controls (ADR-008).
+- **The typeface is Inter,** in every weight and on every page. It has ₦,
+  which rules out Poppins, Figtree, Outfit and DM Sans: without it the sign is
+  drawn from another font beside the digits of every price. Public Sans held
+  this place briefly, chosen for its smaller download (44 KB against 130 KB).
+  Inter came back in December 2026 with the home page redesign: the tighter,
+  more neutral letterforms were judged worth the larger file.
+- **Pages run the full width of the window,** with one side margin
+  (`--spacing-page`, used as `px-page`) shared with the header. Extra width goes
+  to more columns, never to longer lines: paragraphs stop at about 65
+  characters. A layout does not get a `max-w-*` cap.
 - **Colour, radius and shadow come from the role tokens in `globals.css`.** Raw
   palette classes are not added to new work.
 
-The agent portal keeps the sand values through its own token block until its
-slice. The dashboard, chats and admin pages still use raw palette classes.
+Every page reads the same tokens. A page opens with a plain heading on the
+ground, not a card around the heading: a box that holds only a title makes a
+full-width page look narrow.
+
+**In the portal, one row is one listing or one task, with one button.** Anything
+less common sits behind "More". Period comparisons are shown only when the
+earlier period has at least ten of the thing counted: "-100%" from three
+requests to none is noise, and in red it reads as failure.
 
 **There is no `loading.tsx` above the listing page, on purpose.** Streaming a
 fallback commits a 200 before `notFound()` runs, so a missing listing would stop

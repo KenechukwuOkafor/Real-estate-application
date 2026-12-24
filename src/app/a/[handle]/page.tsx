@@ -73,7 +73,7 @@ export default async function AgentProfilePage({ params }: AgentProfilePageProps
   }
 
   return (
-    <main className="min-h-screen bg-(image:--gradient-ground) px-5 py-10 text-ink md:px-8">
+    <main className="min-h-screen bg-(image:--gradient-ground) px-page py-6 text-ink md:py-10">
       {/*
         Owner views do not count. An agent checking their own page would
         otherwise be most of the traffic on it, and this data exists to answer
@@ -81,7 +81,7 @@ export default async function AgentProfilePage({ params }: AgentProfilePageProps
       */}
       {profile.isOwner ? null : <AgentProfileViewTracker handle={profile.handle} />}
 
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
+      <div className="flex w-full flex-col gap-8">
         <ProfileHeader profile={profile} />
         {profile.isOwner ? <OwnerShareCard profile={profile} /> : null}
         <ApprovedListings profile={profile} />
@@ -93,12 +93,12 @@ export default async function AgentProfilePage({ params }: AgentProfilePageProps
 
 function ProfileHeader({ profile }: { profile: PublicAgentProfile }) {
   return (
-    <header className="rounded-hero border border-line bg-card p-6 shadow-raised md:p-9">
+    <header className="border-b border-line pb-8">
       <div className="flex flex-col gap-6 md:flex-row md:items-start">
         <Avatar profile={profile} />
 
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
+          <h1 className="text-2xl font-bold tracking-tight md:text-4xl">
             {profile.displayName}
           </h1>
 
@@ -250,14 +250,14 @@ function ApprovedListings({ profile }: { profile: PublicAgentProfile }) {
       </p>
       {profile.isOwner ? (
         <Link
-          className="mt-6 inline-flex rounded-full bg-action px-5 py-3 text-sm font-medium text-on-action"
+          className="mt-6 inline-flex h-11 items-center rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover"
           href="/agent/listings/new"
         >
           Add a listing
         </Link>
       ) : (
         <Link
-          className="mt-6 inline-flex rounded-full bg-action px-5 py-3 text-sm font-medium text-on-action"
+          className="mt-6 inline-flex h-11 items-center rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover"
           href="/listings"
         >
           Browse other listings

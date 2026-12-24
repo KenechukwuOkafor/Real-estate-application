@@ -39,6 +39,7 @@ import {
   createVerificationDocumentUploadTargets,
   listUploadedListingImageObjects,
   listUploadedVerificationDocuments,
+  signListingCovers,
 } from "@/server/services/listing-media-service";
 import {
   createDraftListing,
@@ -749,7 +750,8 @@ export async function getCurrentAgentListingCards() {
   const windowStart = lagosDayStart(sinceDay);
   const now = new Date();
 
-  const [requests, revisions, views] = await Promise.all([
+  const [covers, requests, revisions, views] = await Promise.all([
+    signListingCovers(client, overview.listings),
     listAgentInspectionRequests(client, agentProfileId),
     listAgentListingRevisions(client, agentProfileId),
     getAgentListingViewCounts(client, sinceDay, untilDay),
@@ -783,6 +785,7 @@ export async function getCurrentAgentListingCards() {
     approvedAt: listing.approved_at,
     area: listing.area,
     city: listing.city,
+    coverUrl: covers.get(listing.id) ?? null,
     disputeReason: listing.dispute_reason,
     flagReason: listing.flag_reason,
     id: listing.id,
@@ -967,6 +970,16 @@ export async function registerCurrentAgentListingImages(
     client,
     input.listingId,
   );
+  /**
+   * After the photos already there, never from zero.
+   *
+   * Every upload numbers its own photos from 0, and live positions are unique
+   * per listing (0021), so a second upload to the same listing collided with
+   * the first and failed. The caller says the order of what it is adding; only
+   * the server knows what it is being added to.
+   */
+  const firstFreePosition =
+    Math.max(-1, ...existingImages.map((image) => image.position)) + 1;
   const resolvedImages = input.images.map((image) => {
     const uploaded = uploadedObjects.get(image.storagePath);
 
@@ -982,7 +995,7 @@ export async function registerCurrentAgentListingImages(
       // Path, URL, content type and size all come from storage, never from the
       // request body.
       mimeType: uploaded.mimeType,
-      position: image.position,
+      position: firstFreePosition + image.position,
       sizeBytes: uploaded.sizeBytes,
       storagePath: uploaded.storagePath,
     };

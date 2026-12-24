@@ -145,10 +145,10 @@ export function PortalNav({ counts }: { counts: PortalNavCounts }) {
       {/* Desktop: a sidebar. Hidden below md, where the bar takes over. */}
       <nav
         aria-label="Agent portal sidebar"
-        className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:gap-1 md:border-r md:border-line md:bg-paper/60 md:px-4 md:py-6"
+        className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:gap-1 md:border-r md:border-line md:bg-paper md:px-4 md:py-6"
       >
         <Link
-          className="mb-4 px-3 text-lg font-semibold tracking-tight text-ink"
+          className="mb-4 px-3 text-2xl font-bold tracking-tight text-action"
           href="/agent"
         >
           Ruvo
@@ -160,9 +160,9 @@ export function PortalNav({ counts }: { counts: PortalNavCounts }) {
           return (
             <Link
               aria-current={isActive ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-tile px-3 py-2.5 text-sm font-medium transition-colors ${
+              className={`flex items-center gap-3 rounded-tile px-3 py-3 text-base font-medium transition-colors ${
                 isActive
-                  ? "bg-action text-on-action"
+                  ? "bg-action-surface text-action"
                   : "text-muted hover:bg-line-faint hover:text-ink"
               }`}
               href={item.href}
@@ -195,7 +195,7 @@ export function PortalNav({ counts }: { counts: PortalNavCounts }) {
                 <Link
                   aria-current={isActive ? "page" : undefined}
                   className={`flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-[0.6875rem] font-medium transition-colors ${
-                    isActive ? "text-ink" : "text-subtle"
+                    isActive ? "text-action" : "text-subtle"
                   }`}
                   href={item.href}
                 >

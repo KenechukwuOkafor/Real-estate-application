@@ -74,7 +74,7 @@ export function ListingModerationActions({
       <div className="flex flex-wrap gap-3">
         {listingStatus !== "approved" ? (
           <button
-            className="rounded-full bg-emerald-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+            className="h-11 rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover disabled:opacity-60"
             disabled={isSubmitting}
             onClick={() => submit("approve")}
             type="button"
@@ -84,7 +84,7 @@ export function ListingModerationActions({
         ) : null}
         {listingStatus !== "rejected" ? (
           <button
-            className="rounded-full bg-rose-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+            className="h-11 rounded-control border border-fix-line bg-paper px-4 text-base font-medium text-fix hover:bg-fix-surface disabled:opacity-60"
             disabled={isSubmitting}
             onClick={() => submit("reject")}
             type="button"
@@ -94,7 +94,7 @@ export function ListingModerationActions({
         ) : null}
         {listingStatus === "pending_review" || listingStatus === "approved" ? (
           <button
-            className="rounded-full bg-amber-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+            className="h-11 rounded-control border border-line-strong bg-paper px-4 text-base font-medium text-ink hover:bg-sunken disabled:opacity-60"
             disabled={isSubmitting}
             onClick={() => submit("flag")}
             type="button"
@@ -104,7 +104,7 @@ export function ListingModerationActions({
         ) : null}
         {listingStatus === "approved" || listingStatus === "flagged" ? (
           <button
-            className="rounded-full bg-stone-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+            className="h-11 rounded-control border border-line-strong bg-paper px-4 text-base font-medium text-ink hover:bg-sunken disabled:opacity-60"
             disabled={isSubmitting}
             onClick={() => submit("dispute")}
             type="button"
@@ -115,19 +115,19 @@ export function ListingModerationActions({
       </div>
 
       <label className="flex flex-col gap-1.5 text-sm">
-        <span className="font-medium text-stone-800">
+        <span className="font-medium text-ink-soft">
           Reason the agent will read
         </span>
         <textarea
-          className="min-h-24 rounded-2xl border border-stone-900/10 bg-white px-4 py-3 text-sm"
+          className="min-h-24 rounded-tile border border-line bg-paper px-4 py-3 text-sm"
           onChange={(event) => setModerationReason(event.target.value)}
           placeholder="Required for reject, flag and dispute. Say what you saw and what would resolve it — the agent sees exactly this."
           value={moderationReason}
         />
       </label>
 
-      {error ? <p className="text-xs text-rose-700">{error}</p> : null}
-      {message ? <p className="text-xs text-emerald-700">{message}</p> : null}
+      {error ? <p className="text-base text-fix">{error}</p> : null}
+      {message ? <p className="text-base text-verified">{message}</p> : null}
     </div>
   );
 }

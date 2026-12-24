@@ -86,30 +86,28 @@ export function RoleSelectionForm() {
           return (
             <button
               key={role.value}
-              className={`rounded-[1.75rem] border p-6 text-left transition-colors ${
+              className={`rounded-card border p-6 text-left transition-colors ${
                 active
-                  ? "border-stone-900 bg-stone-900 text-white"
-                  : "border-stone-900/10 bg-stone-50 text-stone-900"
+                  ? "border-ink bg-ink text-on-action"
+                  : "border-line-strong bg-paper text-ink hover:border-ink"
               }`}
+              aria-pressed={active}
               onClick={() => toggleRole(role.value)}
               type="button"
             >
-              <p className="text-sm uppercase tracking-[0.2em] opacity-70">
-                {role.label}
-              </p>
-              <p className="mt-3 text-lg font-semibold">{role.label} account</p>
-              <p className="mt-2 text-sm leading-7 opacity-80">{role.description}</p>
+              <p className="text-lg font-semibold">{role.label}</p>
+              <p className="mt-2 text-base leading-7 opacity-80">{role.description}</p>
             </button>
           );
         })}
       </div>
 
       {error ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="rounded-tile border border-fix-line bg-fix-surface px-4 py-3 text-sm text-fix">
           {error}
           {supportTopic ? (
             <SupportWhatsAppLink
-              className="mt-2 block font-medium text-rose-800 underline underline-offset-4"
+              className="mt-2 block font-medium text-fix-strong underline underline-offset-4"
               topic={supportTopic}
             />
           ) : null}
@@ -117,11 +115,11 @@ export function RoleSelectionForm() {
       ) : null}
 
       <div className="flex items-center justify-between gap-4">
-        <p className="text-sm text-stone-600">
+        <p className="text-base text-muted">
           You can update or expand your roles later.
         </p>
         <button
-          className="rounded-full bg-stone-900 px-5 py-3 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-11 items-center rounded-control bg-action px-4 text-base font-semibold text-on-action hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-60"
           disabled={isSubmitting}
           type="submit"
         >

@@ -544,6 +544,31 @@ review time, the question of where else a shared object's policies are evaluated
 - **Pair every new read policy with a positive assertion**, not only denials. A denial suite
   cannot distinguish "correctly closed" from "raising for everyone".
 
+### It had a twin, and nobody looked for one
+
+Migration 0042, written in the same slice, put the same `deleted_at` clause in the insert
+policy on `agent_profile_views`. 0043 fixed avatars and stopped there. The twin raised for
+every signed-out visitor until December 2026 (0045), and no view of an agent's page by a
+signed-out person was ever recorded. The table had no test at all.
+
+**When a policy is found reading a column its role cannot, ask the catalog for the others
+before closing the fix.** `pg_depend` knows every column a policy reads:
+
+```sql
+select p.polrelid::regclass, p.polname, a.attrelid::regclass || '.' || a.attname
+from pg_policy p
+join pg_depend d on d.classid = 'pg_policy'::regclass and d.objid = p.oid
+  and d.refclassid = 'pg_class'::regclass and d.refobjsubid > 0
+join pg_attribute a on a.attrelid = d.refobjid and a.attnum = d.refobjsubid
+where p.polroles @> array['anon'::regrole::oid]
+  and p.polrelid <> a.attrelid
+  and not has_column_privilege('anon', a.attrelid, a.attnum, 'SELECT');
+```
+
+Run against 0044 it returned exactly one row, the twin. The same query for `authenticated`
+returned none. It skips columns of the policy's own table and does not look inside functions
+a policy calls.
+
 ## What to do about it
 
 - A comment in a test explaining why a weaker input is acceptable is a claim about the
